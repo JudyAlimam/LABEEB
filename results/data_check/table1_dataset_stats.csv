@@ -1,0 +1,6 @@
+type,Files,Rows,Minutes,Share of rows (%),Permeate min,Permeate mean,Permeate max
+steady_state,1.0,6005.0,25.0,2.5,0.32,1.95,3.81
+ramp,4.0,169838.0,707.7,70.8,0.1,2.94,5.38
+sine,23.0,27800.0,115.8,11.6,0.0,2.06,5.61
+wec_sim,2.0,36398.0,151.7,15.2,0.78,2.56,4.79
+Total,30.0,240041.0,1000.2,100.0,0.0,2.76,5.61

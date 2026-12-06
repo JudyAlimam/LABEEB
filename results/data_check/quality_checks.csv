@@ -1,0 +1,7 @@
+,value
+missing_values,0.0
+exact_duplicate_rows,0.0
+corr_waterflux_vs_target,0.9999956305891045
+corr_feed_minus_reject_vs_target,0.9440720914336134
+backpressure_valve_unique_values,1.0
+share_target_below_0.1,0.010735665990393307

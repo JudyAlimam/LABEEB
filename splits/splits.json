@@ -1,0 +1,40 @@
+{
+  "seed": 42,
+  "rule": "split by whole file",
+  "train": [
+    "steady_state/steady_state.csv",
+    "ramp/ramp_dp_100.csv",
+    "ramp/ramp_dp_200.csv",
+    "ramp/ramp_dp_300.csv",
+    "ramp/ramp_dp_400.csv",
+    "sine/sine_250-650psi_10s_period.csv",
+    "sine/sine_250-650psi_60s_period.csv",
+    "sine/sine_300-600psi_30s_period.csv",
+    "sine/sine_300-600psi_60s_period.csv",
+    "sine/sine_350-550psi_60s_period.csv",
+    "sine/sine_500-900psi_10s_period.csv",
+    "sine/sine_500-900psi_30s_period.csv",
+    "sine/sine_600-900psi_10s_period.csv",
+    "sine/sine_600-900psi_20s_period.csv",
+    "sine/sine_600-900psi_30s_period.csv",
+    "sine/sine_600-900psi_60s_period.csv",
+    "sine/sine_700-900psi_10s_period.csv",
+    "sine/sine_700-900psi_60s_period.csv"
+  ],
+  "val": [
+    "sine/sine_250-650psi_30s_period.csv",
+    "sine/sine_300-600psi_20s_period.csv",
+    "sine/sine_500-900psi_20s_period.csv",
+    "sine/sine_550-900psi_10s_period.csv",
+    "sine/sine_700-900psi_30s_period.csv"
+  ],
+  "test": [
+    "sine/sine_250-650psi_20s_period.csv",
+    "sine/sine_300-600psi_10s_period.csv",
+    "sine/sine_350-550psi_30s_period.csv",
+    "sine/sine_500-900psi_60s_period.csv",
+    "sine/sine_700-900psi_20s_period.csv",
+    "wec_sim/wec_sim_ss4.csv",
+    "wec_sim/wec_sim_ss6.csv"
+  ]
+}
