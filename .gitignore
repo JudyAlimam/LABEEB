@@ -218,3 +218,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# LABEEB: never commit the dataset or model weights
+data/raw/
+*.zip
+*.pt
+*.pth
