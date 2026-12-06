@@ -23,13 +23,31 @@ small model is uncertain (MC Dropout). A rule-based scheduler (simulated) choose
 ## Repository structure
 
 ```
-data/README.md                 how to download the dataset (data is NOT in the repo)
-scripts/explore_data.py        Step 3: dataset statistics, leakage checks, figures
-scripts/make_splits.py         Step 4: train/val/test split by whole file (seed 42)
-splits/splits.json             exact file lists for each split
-results/data_check/            tables (CSV) and figures from the data check
-notebooks/                     Colab notebooks
-docs/                          milestone reports (PDF)
+LABEEB/
+├── README.md                                 project overview and how to run
+├── requirements.txt                          Python packages needed
+├── .gitignore                                keeps data and model weights out of the repo
+├── data/
+│   └── README.md                             how to download the dataset (data is NOT in the repo)
+├── scripts/
+│   ├── explore_data.py                       Step 3: dataset statistics, leakage checks, figures
+│   └── make_splits.py                        Step 4: train/val/test split by whole file (seed 42)
+├── splits/
+│   ├── splits.json                           exact file list for train, validation and test
+│   ├── split_files.csv                       each file, its split, rows and pressure range
+│   └── split_summary.csv                     files and rows per split
+├── results/
+│   └── data_check/
+│       ├── table1_dataset_stats.csv          Table 1: dataset statistics per experiment type
+│       ├── quality_checks.csv                missing values, duplicates, leakage checks
+│       ├── target_balance.csv                spread of permeate flow values
+│       ├── fig_target_distribution.png       Figure 1: permeate flow per experiment type
+│       └── fig_example_signals.png           Figure 2: example pressure and permeate flow signals
+├── notebooks/
+│   └── 01_data_check_and_split.ipynb         Colab notebook: runs Steps 3 and 4
+└── docs/
+    ├── LABEEB__Item1_Proposal.pdf            Item 1: project proposal
+    └── LABEEB_Item2_Milestone1.pdf           Item 2, Milestone 1: literature, gap, data check, split
 ```
 
 ## How to run
