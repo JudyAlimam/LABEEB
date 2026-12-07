@@ -1,0 +1,79 @@
+{
+  "M0": {
+    "blocks": {
+      "LSTM layer 1 (7->128)": {
+        "params": 70144,
+        "macs": 2764800
+      },
+      "LSTM layer 2 (128->32)": {
+        "params": 20736,
+        "macs": 819200
+      },
+      "Dense 32->16 + ReLU": {
+        "params": 528,
+        "macs": 512
+      },
+      "Output 16->1": {
+        "params": 17,
+        "macs": 16
+      }
+    },
+    "total": {
+      "params": 91425,
+      "macs": 3584528,
+      "size_kb_fp32": 357.1,
+      "runs_per_prediction": 1,
+      "macs_per_prediction": 3584528
+    }
+  },
+  "M1": {
+    "blocks": {
+      "LSTM layer 1 (7->128)": {
+        "params": 70144,
+        "macs": 2764800
+      },
+      "LSTM layer 2 (128->32)": {
+        "params": 20736,
+        "macs": 819200
+      },
+      "Dense 32->16 + ReLU": {
+        "params": 528,
+        "macs": 512
+      },
+      "Output 16->1": {
+        "params": 17,
+        "macs": 16
+      }
+    },
+    "total": {
+      "params": 91425,
+      "macs": 3584528,
+      "size_kb_fp32": 357.1,
+      "runs_per_prediction": 10,
+      "macs_per_prediction": 35845280
+    }
+  },
+  "M2": {
+    "blocks": {
+      "LSTM layer 1 (7->32)": {
+        "params": 5248,
+        "macs": 199680
+      },
+      "Dense 32->16 + ReLU": {
+        "params": 528,
+        "macs": 512
+      },
+      "Output 16->1": {
+        "params": 17,
+        "macs": 16
+      }
+    },
+    "total": {
+      "params": 5793,
+      "macs": 200208,
+      "size_kb_fp32": 22.6,
+      "runs_per_prediction": 10,
+      "macs_per_prediction": 2002080
+    }
+  }
+}

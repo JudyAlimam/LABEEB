@@ -33,10 +33,28 @@ def model(hidden=(128, 32), dense=16):
     return {"blocks": blocks, "total": total}
 
 
+MC_PASSES = 10   # MC Dropout: number of runs per prediction (M1 and M2)
+
+
 if __name__ == "__main__":
-    m0 = model()
-    for name, b in m0["blocks"].items():
-        print(f"{name:28s} params={b['params']:>7,}  MACs={b['macs']:>10,}")
-    print(f"{'TOTAL':28s} params={m0['total']['params']:>7,}  MACs={m0['total']['macs']:>10,}  size={m0['total']['size_kb_fp32']} KB")
+    models = {
+        "M0": model(hidden=(128, 32), dense=16),          # baseline, 1 run
+        "M1": model(hidden=(128, 32), dense=16),          # same as M0 + dropout, 10 runs
+        "M2": model(hidden=(32,), dense=16),              # small student, 10 runs
+    }
+    runs = {"M0": 1, "M1": MC_PASSES, "M2": MC_PASSES}
+    out = {}
+    for name, m in models.items():
+        m["total"]["runs_per_prediction"] = runs[name]
+        m["total"]["macs_per_prediction"] = m["total"]["macs"] * runs[name]
+        out[name] = m
+        print(f"== {name} ==")
+        for b, v in m["blocks"].items():
+            print(f"  {b:28s} params={v['params']:>7,}  MACs={v['macs']:>10,}")
+        t = m["total"]
+        print(f"  TOTAL params={t['params']:,}  size={t['size_kb_fp32']} KB  "
+              f"MACs/run={t['macs']:,}  runs={runs[name]}  MACs/prediction={t['macs_per_prediction']:,}")
+    p1, p2 = out["M1"]["total"]["params"], out["M2"]["total"]["params"]
+    print(f"M2 has {p1 / p2:.1f}x fewer parameters than M1")
     os.makedirs("results/model_cost", exist_ok=True)
-    json.dump({"M0": m0}, open("results/model_cost/m0_cost.json", "w"), indent=2)
+    json.dump(out, open("results/model_cost/model_costs.json", "w"), indent=2)

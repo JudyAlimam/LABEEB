@@ -32,7 +32,7 @@ LABEEB/
 ├── scripts/
 │   ├── explore_data.py                       M1 Step 3: dataset statistics, leakage checks, figures
 │   ├── make_splits.py                        M1 Step 4: train/val/test split by whole file (seed 42)
-│   ├── model_cost.py                         M2 Step 1: parameters and MACs of M0 (by formula)
+│   ├── model_cost.py                         M2 Steps 1+3: parameters and MACs of M0, M1, M2 (by formula)
 │   ├── draw_m0.py                            M2 Step 1: draws the M0 architecture diagram
 │   ├── dataset.py                            shared: loads splits, scales with train stats, 10 s windows
 │   ├── models.py                             shared: LSTM model used for M0 (and later M1, M2)
@@ -51,7 +51,7 @@ LABEEB/
 │   │   ├── fig_target_distribution.png       Figure 1: permeate flow per experiment type
 │   │   └── fig_example_signals.png           Figure 2: example pressure and permeate flow signals
 │   ├── model_cost/
-│   │   ├── m0_cost.json                      M0 parameters and MACs per block
+│   │   ├── model_costs.json                  M0, M1, M2 parameters and MACs per block
 │   │   └── fig_m0_architecture.png           M0 architecture diagram
 │   └── m0/
 │       ├── baselines_val.json                validation results of the simple reference models
@@ -65,7 +65,8 @@ LABEEB/
 └── docs/
     ├── LABEEB__Item1_Proposal.pdf            Item 1: project proposal
     ├── LABEEB_Item2_Milestone1.pdf           Item 2, Milestone 1: literature, gap, data check, split
-    └── LABEEB_Item2_Milestone1_Report.pdf    Item 2, Milestone 1: Introduction, Related Work, Dataset (ACL format)
+    ├── LABEEB_Item2_Milestone1_Report.pdf    Item 2, Milestone 1: Introduction, Related Work, Dataset (ACL format)
+    └── M1_M2_design.md                       Milestone 2 Step 3: what M1 and M2 change and why
 ```
 
 ## How to run
@@ -109,4 +110,5 @@ NREL, *Experimental Wave Desalination Data with Variable Feed and Pressure Input
 - [x] Milestone 1: literature, research gap, data check, data split
 - [ ] Milestone 2: M0 baseline, architecture, experiment plan
   - [x] M0 architecture diagram, parameters and MACs
+  - [x] M1 and M2 designed (docs/M1_M2_design.md)
   - [x] M0 trained (3 seeds): validation RMSE 0.199 ± 0.001 L/min vs 0.396 for linear regression
