@@ -18,9 +18,8 @@ import torch.nn as nn
 from torch.utils.data import DataLoader, Dataset
 sys.path.insert(0, os.path.dirname(__file__))
 from dataset import prepare, WINDOW
-from models import LSTMRegressor, count_params
+from models import LSTMRegressor, count_params, CONFIGS
 
-CONFIGS = {"m0": dict(hidden=(128, 32), dense=16, dropout=0.0)}
 
 
 class Windows(Dataset):
@@ -151,7 +150,7 @@ def main(a):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--model", default="m0", choices=list(CONFIGS))
+    p.add_argument("--model", default="m0", choices=["m0"])   # M1/M2 training is added for the final project
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--data", default="data/raw")
     p.add_argument("--splits", default="splits/splits.json")
