@@ -31,7 +31,9 @@ LABEEB/
 │   └── README.md                             how to download the dataset (data is NOT in the repo)
 ├── scripts/
 │   ├── explore_data.py                       Step 3: dataset statistics, leakage checks, figures
-│   └── make_splits.py                        Step 4: train/val/test split by whole file (seed 42)
+│   ├── make_splits.py                        Step 4: train/val/test split by whole file (seed 42)
+│   ├── model_cost.py                         Milestone 2: parameters and MACs of M0 (by formula)
+│   └── draw_m0.py                            Milestone 2: draws the M0 architecture diagram
 ├── splits/
 │   ├── splits.json                           exact file list for train, validation and test
 │   ├── split_files.csv                       each file, its split, rows and pressure range
@@ -42,7 +44,10 @@ LABEEB/
 │       ├── quality_checks.csv                missing values, duplicates, leakage checks
 │       ├── target_balance.csv                spread of permeate flow values
 │       ├── fig_target_distribution.png       Figure 1: permeate flow per experiment type
-│       └── fig_example_signals.png           Figure 2: example pressure and permeate flow signals
+│       ├── fig_example_signals.png           Figure 2: example pressure and permeate flow signals
+│   └── model_cost/
+│       ├── m0_cost.json                      M0 parameters and MACs per block
+│       └── fig_m0_architecture.png           M0 architecture diagram
 ├── notebooks/
 │   └── 01_data_check_and_split.ipynb         Colab notebook: runs Steps 3 and 4
 └── docs/
@@ -87,3 +92,4 @@ NREL, *Experimental Wave Desalination Data with Variable Feed and Pressure Input
 - [x] Proposal (Item 1)
 - [x] Milestone 1: literature, research gap, data check, data split
 - [ ] Milestone 2: M0 baseline, architecture, experiment plan
+  - [x] M0 architecture diagram, parameters and MACs
