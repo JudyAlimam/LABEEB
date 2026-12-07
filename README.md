@@ -66,6 +66,7 @@ LABEEB/
     ├── LABEEB__Item1_Proposal.pdf            Item 1: project proposal
     ├── LABEEB_Item2_Milestone1.pdf           Item 2, Milestone 1: literature, gap, data check, split
     ├── LABEEB_Item2_Milestone1_Report.pdf    Item 2, Milestone 1: Introduction, Related Work, Dataset (ACL format)
+    ├── LABEEB_Item2_Milestone2_Report.pdf    Item 2, Milestone 2: report with Methodology and M0 results
     ├── M1_M2_design.md                       Milestone 2 Step 3: what M1 and M2 change and why
     └── experiment_plan.md                    Milestone 2 Step 4: experiments E1-E6, fairness rules, metrics
 ```
@@ -109,8 +110,9 @@ NREL, *Experimental Wave Desalination Data with Variable Feed and Pressure Input
 
 - [x] Proposal (Item 1)
 - [x] Milestone 1: literature, research gap, data check, data split
-- [ ] Milestone 2: M0 baseline, architecture, experiment plan
+- [x] Milestone 2: M0 baseline, architecture, experiment plan
   - [x] M0 architecture diagram, parameters and MACs
   - [x] M1 and M2 designed (docs/M1_M2_design.md)
   - [x] Experiment plan (docs/experiment_plan.md)
   - [x] M0 trained (3 seeds): validation RMSE 0.199 ± 0.001 L/min vs 0.396 for linear regression
+  - [x] Methodology section written
