@@ -1,0 +1,12 @@
+{
+  "mean_predictor": {
+    "rmse": 1.5543643236160278,
+    "mae": 1.3082475662231445
+  },
+  "linear_regression": {
+    "rmse": 0.3961171052887728,
+    "mae": 0.25630852769356316
+  },
+  "n_val_windows": 4055,
+  "n_train_windows": 193691
+}

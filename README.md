@@ -30,26 +30,34 @@ LABEEB/
 ├── data/
 │   └── README.md                             how to download the dataset (data is NOT in the repo)
 ├── scripts/
-│   ├── explore_data.py                       Step 3: dataset statistics, leakage checks, figures
-│   ├── make_splits.py                        Step 4: train/val/test split by whole file (seed 42)
-│   ├── model_cost.py                         Milestone 2: parameters and MACs of M0 (by formula)
-│   └── draw_m0.py                            Milestone 2: draws the M0 architecture diagram
+│   ├── explore_data.py                       M1 Step 3: dataset statistics, leakage checks, figures
+│   ├── make_splits.py                        M1 Step 4: train/val/test split by whole file (seed 42)
+│   ├── model_cost.py                         M2 Step 1: parameters and MACs of M0 (by formula)
+│   ├── draw_m0.py                            M2 Step 1: draws the M0 architecture diagram
+│   ├── dataset.py                            shared: loads splits, scales with train stats, 10 s windows
+│   ├── models.py                             shared: LSTM model used for M0 (and later M1, M2)
+│   ├── baselines.py                          M2 Step 2: mean predictor and linear regression
+│   ├── train.py                              M2 Step 2: overfit-one-batch test, training, metrics
+│   └── plot_m0.py                            M2 Step 2: mean +/- std over seeds, loss curves
 ├── splits/
 │   ├── splits.json                           exact file list for train, validation and test
 │   ├── split_files.csv                       each file, its split, rows and pressure range
 │   └── split_summary.csv                     files and rows per split
 ├── results/
-│   └── data_check/
-│       ├── table1_dataset_stats.csv          Table 1: dataset statistics per experiment type
-│       ├── quality_checks.csv                missing values, duplicates, leakage checks
-│       ├── target_balance.csv                spread of permeate flow values
-│       ├── fig_target_distribution.png       Figure 1: permeate flow per experiment type
-│       ├── fig_example_signals.png           Figure 2: example pressure and permeate flow signals
-│   └── model_cost/
-│       ├── m0_cost.json                      M0 parameters and MACs per block
-│       └── fig_m0_architecture.png           M0 architecture diagram
+│   ├── data_check/
+│   │   ├── table1_dataset_stats.csv          Table 1: dataset statistics per experiment type
+│   │   ├── quality_checks.csv                missing values, duplicates, leakage checks
+│   │   ├── target_balance.csv                spread of permeate flow values
+│   │   ├── fig_target_distribution.png       Figure 1: permeate flow per experiment type
+│   │   └── fig_example_signals.png           Figure 2: example pressure and permeate flow signals
+│   ├── model_cost/
+│   │   ├── m0_cost.json                      M0 parameters and MACs per block
+│   │   └── fig_m0_architecture.png           M0 architecture diagram
+│   └── m0/
+│       └── baselines_val.json                validation results of the simple reference models
 ├── notebooks/
-│   └── 01_data_check_and_split.ipynb         Colab notebook: runs Steps 3 and 4
+│   ├── 01_data_check_and_split.ipynb         Colab: runs the data check and split
+│   └── 02_train_m0.ipynb                     Colab: trains M0 with 3 seeds and makes the curves
 └── docs/
     ├── LABEEB__Item1_Proposal.pdf            Item 1: project proposal
     ├── LABEEB_Item2_Milestone1.pdf           Item 2, Milestone 1: literature, gap, data check, split
@@ -58,8 +66,9 @@ LABEEB/
 
 ## How to run
 
-**Colab (easiest):** open `notebooks/01_data_check_and_split.ipynb`
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JudyAlimam/LABEEB/blob/main/notebooks/01_data_check_and_split.ipynb)
+**Colab (easiest):**
+- Data check and split: [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JudyAlimam/LABEEB/blob/main/notebooks/01_data_check_and_split.ipynb)
+- Train M0 (choose a T4 GPU runtime): [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JudyAlimam/LABEEB/blob/main/notebooks/02_train_m0.ipynb)
 
 **Locally:**
 ```bash
@@ -67,6 +76,9 @@ pip install -r requirements.txt
 # download and unzip the data into data/raw/ (see data/README.md)
 python scripts/explore_data.py --data data/raw --out results/data_check
 python scripts/make_splits.py  --data data/raw --out splits --seed 42
+python scripts/baselines.py    --data data/raw
+for s in 42 43 44; do python scripts/train.py --model m0 --seed $s --data data/raw; done
+python scripts/plot_m0.py      --results results
 ```
 
 ## Dataset
