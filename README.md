@@ -54,7 +54,11 @@ LABEEB/
 │   │   ├── m0_cost.json                      M0 parameters and MACs per block
 │   │   └── fig_m0_architecture.png           M0 architecture diagram
 │   └── m0/
-│       └── baselines_val.json                validation results of the simple reference models
+│       ├── baselines_val.json                validation results of the simple reference models
+│       ├── summary.json                      M0 mean +/- std over 3 seeds (validation), cost, setup
+│       ├── fig_m0_loss_curves.png            training and validation loss per seed
+│       ├── fig_m0_overfit_one_batch.png      overfit-one-batch test curve
+│       └── seed42/ seed43/ seed44/           metrics.json, history.json, overfit_curve.json per run
 ├── notebooks/
 │   ├── 01_data_check_and_split.ipynb         Colab: runs the data check and split
 │   └── 02_train_m0.ipynb                     Colab: trains M0 with 3 seeds and makes the curves
@@ -105,3 +109,4 @@ NREL, *Experimental Wave Desalination Data with Variable Feed and Pressure Input
 - [x] Milestone 1: literature, research gap, data check, data split
 - [ ] Milestone 2: M0 baseline, architecture, experiment plan
   - [x] M0 architecture diagram, parameters and MACs
+  - [x] M0 trained (3 seeds): validation RMSE 0.199 ± 0.001 L/min vs 0.396 for linear regression
