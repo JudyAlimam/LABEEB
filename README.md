@@ -47,7 +47,8 @@ LABEEB/
 │   └── 01_data_check_and_split.ipynb         Colab notebook: runs Steps 3 and 4
 └── docs/
     ├── LABEEB__Item1_Proposal.pdf            Item 1: project proposal
-    └── LABEEB_Item2_Milestone1.pdf           Item 2, Milestone 1: literature, gap, data check, split
+    ├── LABEEB_Item2_Milestone1.pdf           Item 2, Milestone 1: literature, gap, data check, split
+    └── LABEEB_Item2_Milestone1_Report.pdf    Item 2, Milestone 1: Introduction, Related Work, Dataset (ACL format)
 ```
 
 ## How to run

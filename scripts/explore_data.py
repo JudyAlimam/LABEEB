@@ -78,14 +78,15 @@ def main(a):
     bal.round(1).to_csv(os.path.join(a.out, "target_balance.csv"))
 
     # Figure: target distribution per experiment type (small multiples, one hue)
-    fig, axs = plt.subplots(1, 4, figsize=(10, 2.4), sharex=True)
-    for ax, t in zip(axs, TYPES):
+    fig, axs = plt.subplots(2, 2, figsize=(6, 4.2), sharex=True)
+    for ax, t in zip(axs.ravel(), TYPES):
         v = df.loc[df["type"] == t, TARGET]
         ax.hist(v, bins=np.arange(0, 6.01, 0.25), color=BLUE, edgecolor="white", linewidth=1)
         ax.set_title(f"{NAMES[t]}  (n={len(v):,})", fontsize=9, color=INK)
         ax.set_xlabel("Permeate flow (L/min)", fontsize=8, color=INK)
         style(ax)
-    axs[0].set_ylabel("Rows", fontsize=8, color=INK)
+    for ax in axs[:, 0]:
+        ax.set_ylabel("Rows", fontsize=8, color=INK)
     fig.tight_layout(); fig.savefig(os.path.join(a.out, "fig_target_distribution.png"), dpi=200); plt.close(fig)
 
     # Figure: example signals (pressure and permeate flow, separate panels - no dual axis)
