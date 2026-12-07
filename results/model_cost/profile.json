@@ -1,0 +1,35 @@
+{
+  "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+  "torch": "2.14.1+cpu",
+  "threads": 1,
+  "models": {
+    "m0": {
+      "params": 91425,
+      "params_ptflops": 91425,
+      "macs_per_run_ptflops": 3699777,
+      "runs": 1,
+      "macs_per_prediction_ptflops": 3699777,
+      "macs_per_run_formula": 3584528,
+      "cpu_latency_ms": 1.024332500037417
+    },
+    "m1": {
+      "params": 91425,
+      "params_ptflops": 91425,
+      "macs_per_run_ptflops": 3699777,
+      "runs": 10,
+      "macs_per_prediction_ptflops": 36997770,
+      "macs_per_run_formula": 3584528,
+      "cpu_latency_ms": 5.6577770000103556
+    },
+    "m2": {
+      "params": 5793,
+      "params_ptflops": 5793,
+      "macs_per_run_ptflops": 223297,
+      "runs": 10,
+      "macs_per_prediction_ptflops": 2232970,
+      "macs_per_run_formula": 200208,
+      "cpu_latency_ms": 1.4387530000021798
+    }
+  },
+  "labeeb_expected_latency_ms_20pct": 2.570308400004251
+}

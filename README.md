@@ -35,9 +35,10 @@ LABEEB/
 │   ├── model_cost.py                         M2 Steps 1+3: parameters and MACs of M0, M1, M2 (by formula)
 │   ├── draw_m0.py                            M2 Step 1: draws the M0 architecture diagram
 │   ├── dataset.py                            shared: loads splits, scales with train stats, 10 s windows
-│   ├── models.py                             shared: LSTM model used for M0 (and later M1, M2)
+│   ├── models.py                             shared: LSTM model, M0/M1/M2 settings, batched MC Dropout
 │   ├── baselines.py                          M2 Step 2: mean predictor and linear regression
 │   ├── train.py                              M2 Step 2: overfit-one-batch test, training, metrics
+│   ├── profile_models.py                     MACs with ptflops + CPU latency of M0, M1, M2 (same machine)
 │   └── plot_m0.py                            M2 Step 2: mean +/- std over seeds, loss curves
 ├── splits/
 │   ├── splits.json                           exact file list for train, validation and test
@@ -51,7 +52,8 @@ LABEEB/
 │   │   ├── fig_target_distribution.png       Figure 1: permeate flow per experiment type
 │   │   └── fig_example_signals.png           Figure 2: example pressure and permeate flow signals
 │   ├── model_cost/
-│   │   ├── model_costs.json                  M0, M1, M2 parameters and MACs per block
+│   │   ├── model_costs.json                  M0, M1, M2 parameters and MACs per block (formula)
+│   │   ├── profile.json                      M0, M1, M2 MACs (ptflops) and CPU latency
 │   │   └── fig_m0_architecture.png           M0 architecture diagram
 │   └── m0/
 │       ├── baselines_val.json                validation results of the simple reference models
@@ -61,7 +63,8 @@ LABEEB/
 │       └── seed42/ seed43/ seed44/           metrics.json, history.json, overfit_curve.json per run
 ├── notebooks/
 │   ├── 01_data_check_and_split.ipynb         Colab: runs the data check and split
-│   └── 02_train_m0.ipynb                     Colab: trains M0 with 3 seeds and makes the curves
+│   ├── 02_train_m0.ipynb                     Colab: trains M0 with 3 seeds and makes the curves
+│   └── 03_profile_models.ipynb               Colab: profiles M0, M1, M2 (MACs and CPU latency)
 └── docs/
     ├── LABEEB__Item1_Proposal.pdf            Item 1: project proposal
     ├── LABEEB_Item2_Milestone1.pdf           Item 2, Milestone 1: literature, gap, data check, split
