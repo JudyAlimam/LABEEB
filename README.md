@@ -7,6 +7,8 @@
 CS4085 Deep Learning · Effat University · Fall 2026 · Instructor: Dr. Naila Marir
 Team: Dana Al Mounayer, Jwdee Alamam
 
+**Video demo:** [video/LABEEB_Demo.mp4](video/LABEEB_Demo.mp4)
+
 ## Overview
 
 LABEEB predicts **permeate flow** (fresh-water output, L/min) of a reverse-osmosis desalination system.
@@ -43,7 +45,9 @@ LABEEB/
 │   ├── plot_m0.py                            M2 Step 2: mean +/- std over seeds, loss curves
 │   ├── plot_m1.py                            Item 3 Step 1: M1 summary, M0 vs M1 table, MC-runs ablation figure
 │   ├── plot_m2.py                            Item 3 Step 2: M2 summary, M0/M1/M2 table, distillation ablation figure
-│   └── evaluate.py                           Item 3 Step 3: same-CPU profiling, LABEEB routing, final table and figure
+│   ├── evaluate.py                           Item 3 Step 3: same-CPU profiling, LABEEB routing, final table and figure
+│   ├── evaluate_test.py                      Final: test set (used once) and error analysis
+│   └── plot_report_figures.py                Final report: M2/LABEEB architecture figure, loss curves of all models
 ├── splits/
 │   ├── splits.json                           exact file list for train, validation and test
 │   ├── split_files.csv                       each file, its split, rows and pressure range
@@ -89,7 +93,10 @@ LABEEB/
 │   ├── 03_profile_models.ipynb               Colab: profiles M0, M1, M2 (MACs and CPU latency)
 │   ├── 04_train_m1.ipynb                     Colab: Item 3 Step 1, trains M1 with 3 seeds and compares with M0
 │   ├── 05_train_m2.ipynb                     Colab: Item 3 Step 2, trains M2 with and without the teacher
-│   └── 06_evaluate.ipynb                     Colab: Item 3 Step 3, profiles all models and runs LABEEB
+│   ├── 06_evaluate.ipynb                     Colab: Item 3 Step 3, profiles all models and runs LABEEB
+│   └── 07_test_and_error_analysis.ipynb      Colab: final test-set evaluation (once) and error analysis
+├── video/
+│   └── LABEEB_Demo.mp4                       video demo (1.5 min)
 └── docs/
     ├── LABEEB__Item1_Proposal.pdf            Item 1: project proposal
     ├── LABEEB_Item2_Milestone1.pdf           Item 2, Milestone 1: literature, gap, data check, split
