@@ -7,7 +7,7 @@
 CS4085 Deep Learning · Effat University · Fall 2026 · Instructor: Dr. Naila Marir
 Team: Dana Al Mounayer, Jwdee Alamam
 
-**Video demo:** [video/LABEEB_Demo.mp4](video/LABEEB_Demo.mp4)
+**Video demo (1.5 min):** [video/LABEEB_Demo.mp4](video/LABEEB_Demo.mp4)
 
 ## Overview
 
@@ -99,9 +99,11 @@ LABEEB/
 │   ├── 04_train_m1.ipynb                     Colab: Item 3 Step 1, trains M1 with 3 seeds and compares with M0
 │   ├── 05_train_m2.ipynb                     Colab: Item 3 Step 2, trains M2 with and without the teacher
 │   ├── 06_evaluate.ipynb                     Colab: Item 3 Step 3, profiles all models and runs LABEEB
-│   └── 07_test_and_error_analysis.ipynb      Colab: final test-set evaluation (once) and error analysis
+│   ├── 07_test_and_error_analysis.ipynb      Colab: final test-set evaluation (once) and error analysis
+│   └── runs/                                 the notebooks as we ran them on Colab (with their outputs)
 ├── video/
-│   └── LABEEB_Demo.mp4                       video demo (1.5 min)
+│   ├── LABEEB_Demo.mp4                       video demo (1.5 min), end card shows our real results
+│   └── tools/update_end_card.py              script that replaced the target numbers with the results
 └── docs/
     ├── LABEEB__Item1_Proposal.pdf            Item 1: project proposal
     ├── LABEEB_Item2_Milestone1.pdf           Item 2, Milestone 1: literature, gap, data check, split
