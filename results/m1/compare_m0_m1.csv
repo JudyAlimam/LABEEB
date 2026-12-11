@@ -1,0 +1,3 @@
+model,val_rmse,val_mae,params,size_kb,predictions_per_input,cpu_latency_ms,top10_errors_in_top20_uncertain
+M0,0.199 ± 0.001,0.110 ± 0.003,91425,361.0,1,1.07,n/a (no uncertainty)
+M1,0.221 ± 0.002,0.137 ± 0.004,91425,361.0,10,3.66,0.46 ± 0.09

@@ -1,0 +1,7 @@
+setting,val_rmse,top10_errors_in_top20_uncertain
+dropout_off_1_pass,0.202 ± 0.002,n/a
+mc_1_runs,0.352 ± 0.005,n/a
+mc_3_runs,0.261 ± 0.003,0.40 ± 0.03
+mc_5_runs,0.237 ± 0.005,0.43 ± 0.03
+mc_10_runs,0.221 ± 0.002,0.46 ± 0.09
+mc_20_runs,0.212 ± 0.002,0.44 ± 0.06
