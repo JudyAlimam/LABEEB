@@ -1,4 +1,4 @@
-"""Milestone 2, Step 2 - Train and evaluate an LSTM model (M0 for now).
+"""Train and evaluate an LSTM model: M0 (Milestone 2) or M1 = M0 + MC Dropout (Item 3, Step 1).
 
 What it does, in order:
  1. Load data, scale with training stats only, build 10 s windows.
@@ -7,6 +7,11 @@ What it does, in order:
     (early stopping, patience 5).
  4. Save loss curves, validation RMSE/MAE (in L/min), parameters, model size, training time,
     and CPU latency for one prediction.
+ For M1 (dropout > 0) the prediction is the mean of T = 10 MC Dropout runs, so model selection
+ (early stopping) uses that MC prediction, and we also save:
+   - uncertainty quality (H1): share of the 10% largest errors found in the 20% most uncertain
+     predictions (random choice would find about 20%), and the rank correlation of uncertainty vs error;
+   - ablation E1b: the same trained M1 with dropout OFF (1 pass) and with T = 1, 3, 5, 10, 20 MC runs.
  The TEST set is NOT used here (only with --eval-test, for the final results).
 
 Usage: python scripts/train.py --model m0 --seed 42 --data data/raw
@@ -18,7 +23,9 @@ import torch.nn as nn
 from torch.utils.data import DataLoader, Dataset
 sys.path.insert(0, os.path.dirname(__file__))
 from dataset import prepare, WINDOW
-from models import LSTMRegressor, count_params, CONFIGS
+from models import LSTMRegressor, count_params, CONFIGS, mc_predict
+
+MC_SEED = 1234          # fixed seed for the random dropout masks at prediction time
 
 
 
@@ -50,6 +57,46 @@ def evaluate(model, loader, sc, device):
             "loss": mse_scaled}
 
 
+@torch.no_grad()
+def predict_mc(model, loader, sc, device, runs):
+    """MC Dropout predictions in L/min: (mean, std, true). Dropout masks use a fixed seed."""
+    torch.manual_seed(MC_SEED)
+    mus, sds, trues = [], [], []
+    for x, y in loader:
+        mu, sd = mc_predict(model, x.to(device), runs)
+        mus.append(mu.cpu()); sds.append(sd.cpu()); trues.append(y)
+    mu = torch.cat(mus).numpy() * sc.ys + sc.ym
+    sd = torch.cat(sds).numpy() * sc.ys
+    t = torch.cat(trues).numpy() * sc.ys + sc.ym
+    return mu, sd, t
+
+
+def rankdata(a):
+    r = np.empty(len(a)); r[np.argsort(a, kind="stable")] = np.arange(len(a)); return r
+
+
+def uncertainty_quality(err, unc, top_err=0.10, top_unc=0.20):
+    """H1: of the `top_err` largest errors, which share is inside the `top_unc` most uncertain?"""
+    n = len(err)
+    big = np.argsort(-err)[:int(round(top_err * n))]
+    unsure = np.zeros(n, bool); unsure[np.argsort(-unc)[:int(round(top_unc * n))]] = True
+    rho = float(np.corrcoef(rankdata(err), rankdata(unc))[0, 1])   # Spearman rank correlation
+    rmse_sure = float(np.sqrt(np.mean(err[~unsure] ** 2)))
+    rmse_unsure = float(np.sqrt(np.mean(err[unsure] ** 2)))
+    return {"top10_errors_in_top20_uncertain": float(unsure[big].mean()), "random_baseline": top_unc,
+            "spearman_unc_vs_abs_error": rho, "mean_uncertainty": float(unc.mean()),
+            "rmse_80pct_most_sure": rmse_sure, "rmse_20pct_most_unsure": rmse_unsure}
+
+
+def mc_metrics(model, loader, sc, device, runs):
+    mu, sd, t = predict_mc(model, loader, sc, device, runs)
+    err = np.abs(mu - t)
+    out = {"rmse": float(np.sqrt(np.mean(err ** 2))), "mae": float(err.mean()), "runs": runs}
+    if runs > 1:
+        out["uncertainty"] = uncertainty_quality(err, sd)
+    return out
+
+
 def overfit_one_batch(cfg, files, index, device, steps=500):
     """Sanity check: a correct model + training loop can memorise 64 windows."""
     sub = Windows(files, index[np.random.RandomState(0).choice(len(index), 64, replace=False)])
@@ -58,26 +105,32 @@ def overfit_one_batch(cfg, files, index, device, steps=500):
     m = LSTMRegressor(**cfg).to(device); opt = torch.optim.Adam(m.parameters(), lr=1e-3)
     losses = []
     for _ in range(steps):
-        opt.zero_grad(); loss = nn.functional.mse_loss(m(x), y); loss.backward(); opt.step()
+        m.train(); opt.zero_grad(); loss = nn.functional.mse_loss(m(x), y); loss.backward(); opt.step()
         losses.append(loss.item())
-    return {"start_loss": losses[0], "final_loss": losses[-1], "passed": losses[-1] < 0.01,
+    # final check with dropout OFF, so the dropout noise of M1 does not hide whether it learned
+    m.eval()
+    with torch.no_grad():
+        final = nn.functional.mse_loss(m(x), y).item()
+    return {"start_loss": losses[0], "final_loss": final, "passed": final < 0.01,
             "curve": losses[::10]}
 
 
-def cpu_latency_ms(model, runs=300):
-    """Median time for ONE prediction (batch 1) on CPU, single thread."""
+def cpu_latency_ms(model, runs=300, mc_runs=1):
+    """Median time for ONE prediction (batch 1) on CPU, single thread (MC runs done as one batch)."""
     m = model.to("cpu").eval(); torch.set_num_threads(1)
     x = torch.randn(1, WINDOW, 7); times = []
+    f = (lambda: m(x)) if mc_runs == 1 else (lambda: mc_predict(m, x, mc_runs))
     with torch.no_grad():
         for _ in range(30):
-            m(x)
+            f()
         for _ in range(runs):
-            t0 = time.perf_counter(); m(x); times.append((time.perf_counter() - t0) * 1000)
+            t0 = time.perf_counter(); f(); times.append((time.perf_counter() - t0) * 1000)
     return float(np.median(times))
 
 
 def main(a):
     set_seed(a.seed)
+    use_mc = CONFIGS[a.model]["dropout"] > 0
     device = "cuda" if torch.cuda.is_available() else "cpu"
     cfg = CONFIGS[a.model]
     out = os.path.join(a.out, a.model, f"seed{a.seed}"); os.makedirs(out, exist_ok=True)
@@ -105,7 +158,10 @@ def main(a):
             opt.zero_grad(); loss = nn.functional.mse_loss(model(x), y); loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step()
             total += loss.item() * len(y); n += len(y)
-        v = evaluate(model, val_dl, sc, device)
+        v = evaluate(model, val_dl, sc, device)          # dropout OFF (single pass)
+        if use_mc:                                        # M1: the real prediction is the MC mean
+            m = mc_metrics(model, val_dl, sc, device, a.mc_runs)
+            v = {**v, "rmse": m["rmse"], "mae": m["mae"], "rmse_single_pass": v["rmse"]}
         history.append({"epoch": epoch, "train_loss": total / n, "val_loss": v["loss"],
                         "val_rmse": v["rmse"], "val_mae": v["mae"]})
         print(f"epoch {epoch:2d}  train_loss {total / n:.4f}  val_loss {v['loss']:.4f}  val_RMSE {v['rmse']:.4f} L/min")
@@ -120,7 +176,7 @@ def main(a):
 
     # 3) final numbers with the best epoch
     model.load_state_dict(best_state)
-    val = evaluate(model, val_dl, sc, device)
+    val = mc_metrics(model, val_dl, sc, device, a.mc_runs) if use_mc else evaluate(model, val_dl, sc, device)
     buf = io.BytesIO(); torch.save(best_state, buf)
     result = {
         "model": a.model, "seed": a.seed, "config": {**cfg, "hidden": list(cfg["hidden"])},
@@ -136,21 +192,35 @@ def main(a):
         "overfit_one_batch": {k: v for k, v in ob.items() if k != "curve"},
         "scaler": sc.to_dict(),
     }
+    if use_mc:
+        # ablation E1b: is a change caused by training with dropout, or by the MC runs?
+        model.to(device)
+        single = evaluate(model, val_dl, sc, device)
+        result["ablation_e1b"] = {"dropout_off_1_pass": {"rmse": single["rmse"], "mae": single["mae"]},
+                                  **{f"mc_{r}_runs": mc_metrics(model, val_dl, sc, device, r)
+                                     for r in a.ablation_runs}}
+        result["cpu_latency_ms_mc"] = cpu_latency_ms(model, mc_runs=a.mc_runs)
+        result["mc_runs"] = a.mc_runs
     if a.eval_test:
         test_dl = DataLoader(Windows(files["test"], index["test"]), batch_size=1024)
-        result["test"] = evaluate(model.to(device), test_dl, sc, device)
+        model.to(device)
+        result["test"] = (mc_metrics(model, test_dl, sc, device, a.mc_runs) if use_mc
+                          else evaluate(model, test_dl, sc, device))
     json.dump(result, open(os.path.join(out, "metrics.json"), "w"), indent=2)
     json.dump(history, open(os.path.join(out, "history.json"), "w"), indent=2)
     json.dump(ob["curve"], open(os.path.join(out, "overfit_curve.json"), "w"))
     if a.save_weights:
         torch.save(best_state, os.path.join(out, "weights.pt"))   # *.pt is git-ignored
     print(json.dumps({k: result[k] for k in ["best_epoch", "val", "params", "size_kb", "train_minutes",
-                                             "cpu_latency_ms_batch1"]}, indent=2))
+                                             "cpu_latency_ms_batch1", "ablation_e1b", "cpu_latency_ms_mc"]
+                      if k in result}, indent=2))
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--model", default="m0", choices=["m0"])   # M1/M2 training is added for the final project
+    p.add_argument("--model", default="m0", choices=["m0", "m1"])   # M2 (distillation) is added in Step 2
+    p.add_argument("--mc-runs", type=int, default=10)
+    p.add_argument("--ablation-runs", type=int, nargs="+", default=[1, 3, 5, 10, 20])
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--data", default="data/raw")
     p.add_argument("--splits", default="splits/splits.json")
