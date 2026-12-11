@@ -272,7 +272,7 @@ def plot(out, m0, P, acc, e2e, fast, L1, L2):
            ("M1", L1, acc["M1"]["rmse"], ORANGE, "s"),
            ("M2", L2, acc["M2"]["rmse"], BLUE, "s")]
     offs = {"LABEEB tau90": (0, 12), "LABEEB tau80": (10, 12), "LABEEB tau70": (0, 12),
-            f"LABEEB ({fast} runs) tau80": (-8, -20)}
+            f"LABEEB ({fast} runs) tau80": (34, -3)}
     labels = {"LABEEB tau90": "τ90", "LABEEB tau80": "τ80", "LABEEB tau70": "τ70",
               f"LABEEB ({fast} runs) tau80": f"τ80, M2×{fast}"}
     for name, x, r, c, mk in pts:
