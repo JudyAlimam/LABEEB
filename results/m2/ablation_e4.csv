@@ -1,0 +1,3 @@
+setting,val_rmse,val_mae,top10_errors_in_top20_uncertain
+M2 with teacher (alpha 0.5),0.244 ± 0.005,0.153 ± 0.004,0.46 ± 0.01
+M2 without teacher (alpha 0),0.240 ± 0.001,0.150 ± 0.002,0.47 ± 0.06

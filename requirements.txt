@@ -2,3 +2,4 @@ numpy>=1.26
 pandas>=2.0
 matplotlib>=3.8
 torch>=2.2
+ptflops>=0.7

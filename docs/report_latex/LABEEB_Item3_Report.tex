@@ -1,0 +1,429 @@
+\documentclass[11pt]{article}
+\usepackage[final]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{multirow}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+
+\newcommand{\pmv}[2]{#1\,{\scriptsize$\pm$\,#2}}
+\newcommand{\yes}{\checkmark}
+
+\title{LABEEB: Adaptive Tiny Deep Learning\\for Smart Water Desalination}
+
+\author{Dana Al Mounayer \and Jwdee Alamam \\
+  CS4085 Deep Learning, Effat University \\
+  Supervisor: Dr. Naila Marir \\
+  Code: \url{https://github.com/JudyAlimam/LABEEB}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Desalination plants in remote places often run on renewable energy, so the AI models that help run them must be accurate and also cheap to run. We present LABEEB, a system that predicts how much fresh water (permeate flow) a reverse-osmosis unit produces. LABEEB uses a small TinyDL model for routine predictions and calls a larger model only when the small model is unsure. It also chooses where to run the computation based on available energy. This document covers the motivation, related work, the NREL wave-desalination dataset, the method, and our preliminary results. On the validation set, MC Dropout gives an uncertainty signal that finds 46\% of the largest errors in the 20\% most uncertain predictions, and a distilled student with 15.8$\times$ fewer parameters keeps this signal. Calling the large model only for the 20\% most uncertain inputs keeps the error within 4.4\% of always using it, while cutting the measured CPU time by 47\%.
+\end{abstract}
+
+\section{Introduction}
+
+Reverse-osmosis (RO) desalination turns seawater into fresh water by pushing it through a membrane at high pressure. The amount of fresh water produced is called the \emph{permeate flow}. It changes with the feed pressure, flow, saltiness and temperature. Predicting it helps operators run the plant well and plan their energy use. This is most important for small plants in remote areas that run on wave or solar power, where the pressure changes all the time and energy is limited.
+
+Deep learning models such as the LSTM can predict desalination output well \citep{moon2025robust}. However, large models need more time and energy for every prediction. On a low-power device, running a large model all the time wastes energy, because most conditions are routine and a small model could handle them. The hard part is knowing \emph{when} the small model is good enough.
+
+LABEEB solves this with a simple rule. We compare three models. \textbf{M0} is a standard LSTM that gives one prediction. \textbf{M1} is the same LSTM with Monte Carlo (MC) Dropout \citep{gal2016dropout}: it runs several times with dropout switched on, and the spread of its answers shows how unsure it is. \textbf{M2} is a smaller LSTM that learns from M1 through knowledge distillation \citep{hinton2015distilling} and keeps MC Dropout. In LABEEB, M2 makes every prediction first. If its uncertainty is at or below a threshold $\tau$, its answer is used. Otherwise, LABEEB calls M1. We set $\tau$ to the 80th percentile of M2's uncertainty on the validation set, so M1 should be called for about 20\% of inputs, and we also test the 70th and 90th percentiles. In addition, a simple rule-based scheduler chooses a simulated computing node based on battery level, renewable energy, workload and computing capacity.
+
+\paragraph{Research question.} Can a small distilled LSTM use its uncertainty to decide when to call a larger LSTM, so that permeate-flow predictions stay accurate while using less computation than always running the larger model?
+
+\paragraph{Contributions.}
+\begin{itemize}
+\item We design LABEEB, a system in which a small model asks a larger model for help only when it is unsure, with a clearly defined threshold, plus a rule-based scheduler that chooses where to run the computation.
+\item We test whether a small LSTM trained by knowledge distillation still gives useful uncertainty for a regression task, and find that it does: its uncertainty finds the largest errors as well as the teacher's does.
+\item We evaluate LABEEB on the NREL wave-desalination dataset with a fair, file-level split, and report both accuracy (RMSE, MAE) and cost (parameters, model size, MACs, CPU latency, peak memory, and how often M1 is called), compared with always using M1, with M0, and with sending the same share of inputs to M1 at random.
+\end{itemize}
+
+\section{Related Work}
+
+We searched Google Scholar, IEEE Xplore and Hugging Face Papers with keywords such as ``RO desalination deep learning'', ``LSTM permeate flow'', ``MC Dropout LSTM'', ``knowledge distillation time series'', ``big-little neural network'' and ``energy-aware edge scheduling'', and kept papers that matched one part of LABEEB.
+
+\paragraph{Deep learning for desalination.} \citet{moon2025robust} filled in missing sensor values and then compared five neural network models on data from a 1000\,m$^3$/day seawater RO plant, predicting transmembrane pressure, energy use and permeate flow. A CNN-LSTM gave the best permeate-flow prediction (RMSE 0.173). This shows the task can be learned, but the study looks at accuracy only. It does not show how sure the model is, and it does not measure model cost.
+
+\paragraph{Sequence models and uncertainty.} The LSTM \citep{hochreiter1997lstm} uses memory cells to learn patterns over long sequences, which makes it a good fit for sensor data over time. \citet{gal2016dropout} showed that keeping dropout on at test time and running the model several times gives an estimate of how unsure the model is (MC Dropout). \citet{zhu2017deep} used an LSTM with MC Dropout to forecast Uber trips and used the uncertainty to spot unusual events. The shared weakness is cost: MC Dropout needs many runs for each prediction, and \citet{zhu2017deep} used hundreds.
+
+\paragraph{Knowledge distillation.} \citet{hinton2015distilling} trained a small ``student'' network to copy the outputs of a large ``teacher''. On MNIST, the student made 74 errors, compared with 146 when trained alone. \citet{yan2025timestamp} used distillation to improve sensor-based forecasting. Both studies focus on accuracy. Neither checks whether the student keeps the teacher's \emph{uncertainty}, and the original method was tested on classification, not on predicting numbers.
+
+\paragraph{Small model first, large model when needed.} \citet{shen2022biglittle} ran small ``little'' networks by default on a low-power chip and called a ``big'' network only when needed. For activity recognition, big-network calls dropped from 2,947 to 406, and energy and latency fell by about 80\%, with accuracy close to the big network. Their switching rule does not use uncertainty, and the task is classification.
+
+\paragraph{Energy-aware scheduling.} \citet{perin2023ease} and \citet{tian2026aeasm} decide where to run computing tasks on edge devices based on renewable energy and battery levels. They show that smart placement saves energy, but they do not choose between prediction models of different sizes.
+
+\paragraph{Research gap.} Each building block works on its own: LSTMs can predict desalination output, MC Dropout shows how unsure a model is, distillation makes models smaller, and small-first systems save energy. It is still unclear whether the uncertainty of a \emph{distilled} model is reliable enough to decide when to call a larger model when predicting numbers, and how much computation this really saves. LABEEB tests this for desalination and measures both accuracy and cost against always using the larger model. Table~\ref{tab:related} summarises the papers.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}p{2.1cm}p{2.4cm}p{2.2cm}p{2.2cm}p{2.5cm}p{2.6cm}@{}}
+\toprule
+\textbf{Paper} & \textbf{Main idea} & \textbf{Model} & \textbf{Dataset} & \textbf{Results} & \textbf{Limitations} \\
+\midrule
+\citet{moon2025robust} & Fill in missing sensor data, then predict plant output & Five neural networks incl.\ LSTM, CNN-LSTM & 1000\,m$^3$/day SWRO plant & CNN-LSTM best for permeate flow (RMSE 0.173) & One plant; no uncertainty; cost not studied \\
+\citet{hochreiter1997lstm} & Memory cells that learn long patterns & LSTM & Synthetic sequence tasks & Learns long patterns older networks could not & Slow step-by-step processing \\
+\citet{gal2016dropout} & Dropout at test time shows how unsure a model is & MLP/CNN with MC Dropout & UCI regression; MNIST & More accurate, better uncertainty than older methods & Many runs per prediction \\
+\citet{zhu2017deep} & LSTM forecasting with MC Dropout & LSTM encoder-decoder + MLP & Uber daily trips, 8 cities & Error (SMAPE) 5.9 vs 9.2 for plain LSTM & Hundreds of runs; too big for small devices \\
+\citet{hinton2015distilling} & Small student copies a big teacher & Teacher-student nets & MNIST; speech & Student: 74 vs 146 errors on MNIST & Classification only; no uncertainty \\
+\citet{yan2025timestamp} & Distillation with time information for forecasting & Informer, iTransformer, DLinear, TimesNet & ETT, Electricity, Traffic, Weather & Lower MSE/MAE in most settings & Not used to shrink models; no uncertainty \\
+\citet{shen2022biglittle} & Small nets first, big net when needed & 1 big CNN + 6 little nets & UCI-HAR on low-power MCUs & Big calls 2,947$\rightarrow$406; $\sim$80\% less energy & Classification; rule does not use uncertainty \\
+\citet{perin2023ease} & Choose where to run tasks using renewable energy & EASE (MPC + consensus) & Simulated vehicular network & Better energy use and service than 4 other methods & Complex; does not choose models \\
+\citet{tian2026aeasm} & Choose scheduler by battery level & AEASM (MAPE-K + fuzzy logic) & Raspberry Pi testbed & 3.7--7.5\% less energy; 2--7\% lower latency & May not scale; no prediction model \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of related work.}
+\label{tab:related}
+\end{table*}
+
+\section{Dataset}
+
+\paragraph{Source and task.} We use the NREL \emph{Experimental Wave Desalination Data with Variable Feed and Pressure Input} \citep{sitterley2025nrel}, which is free to use under the CC BY 4.0 license. The data comes from a small laboratory RO system fed with man-made seawater (tap water and salt). Sensors were recorded every 0.25\,s. Our target is the permeate flow (L/min). Because we predict a number, this is a regression task, so there are no classes.
+
+\paragraph{Statistics.} The dataset has 30 CSV files with 240,041 readings (about 16.7 hours). The files belong to four experiment types that differ in how the feed pressure changes over time (Table~\ref{tab:stats}). In steady-state files the pressure is constant; in ramp files it goes up and down in straight lines; in sine files it moves in smooth waves; and in WEC-Sim files it follows simulated ocean waves, which is the most realistic case. Ramp files make up 70.8\% of all readings.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lrrrc@{}}
+\toprule
+\textbf{Type} & \textbf{Files} & \textbf{Rows} & \textbf{\%} & \textbf{Permeate (L/min)} \\
+ & & & & min / mean / max \\
+\midrule
+Steady-state & 1 & 6,005 & 2.5 & 0.32 / 1.95 / 3.81 \\
+Ramp & 4 & 169,838 & 70.8 & 0.10 / 2.94 / 5.38 \\
+Sine & 23 & 27,800 & 11.6 & 0.00 / 2.06 / 5.61 \\
+WEC-Sim & 2 & 36,398 & 15.2 & 0.78 / 2.56 / 4.79 \\
+\midrule
+Total & 30 & 240,041 & 100 & 0.00 / 2.76 / 5.61 \\
+\bottomrule
+\end{tabular}
+\caption{Dataset statistics per experiment type.}
+\label{tab:stats}
+\end{table}
+
+\paragraph{Inputs and removed columns.} We use seven sensor readings as inputs: feed pressure, feed flow, feed conductivity (saltiness), feed temperature, reject pressure, reject conductivity and permeate conductivity. Permeate conductivity is measured on the output water, but a real plant measures it online at the same time, so it is available when a prediction is needed. To check that it does not drive our results, we refitted the linear reference without it: the validation RMSE changed only from 0.396 to 0.401\,L/min. We remove these columns:
+\begin{itemize}
+\item \textbf{Water Flux}: it is the permeate flow divided by the membrane area (correlation 1.000 with the target), so it would give away the answer (data leakage).
+\item \textbf{Reject Flowrate}: feed flow minus reject flow is almost equal to the permeate flow (correlation 0.94), so it would also give away the answer.
+\item \textbf{Backpressure Valve Open}: always 5\%, so it carries no information.
+\item \textbf{Index, Runtime} and \textbf{experiment labels} (such as wave period or ramp size): they describe the experiment, not the sensors, and a real plant would not have them.
+\end{itemize}
+
+\paragraph{Quality checks.} There are no missing values and no exact duplicate rows. However, readings 0.25\,s apart are almost the same, and each ramp file repeats the same pressure pattern ten times. If rows from one file were in both the training and test sets, the test would be too easy. Figure~\ref{fig:dist} shows how the target values are spread. Most readings are between 1 and 4\,L/min. Very low flow (below 1\,L/min) is only 9.4\% of readings. It comes mostly from sine files where the pressure drops below about 430--450\,psi; below this point (the osmotic pressure) almost no water passes the membrane. The model may be weaker in this range. The permeate flow also has short spikes, which we keep and treat as sensor noise.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_target_distribution.png}
+\caption{How permeate flow values are spread for each experiment type.}
+\label{fig:dist}
+\end{figure}
+
+\paragraph{Data split.} To avoid leakage, we split the data by \emph{whole files}, so each file belongs to only one set (Table~\ref{tab:split}). The steady-state and ramp files go to training. The 23 sine files are shuffled with a fixed random seed (42) and split 13/5/5 into training, validation and test. Both WEC-Sim files are used for testing only, to check how the models work on new, realistic wave patterns. Validation and test both include low-pressure and high-pressure sine files. There are only two WEC-Sim files, so we keep both for the test set to measure how the models work on a new kind of wave; the validation set therefore has only sine files, and it is small (4,055 windows), which we note as a limitation. Input scaling is learned from the training set only. We use the validation set to choose settings and the threshold $\tau$, and we use the test set only once, for the final results. The exact file lists are saved in \texttt{splits/splits.json} in our repository.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}llr@{}}
+\toprule
+\textbf{Split} & \textbf{Files} & \textbf{Rows (\%)} \\
+\midrule
+Train & 18 (1 steady, 4 ramp, 13 sine) & 194,393 (81.0) \\
+Validation & 5 sine & 4,250 (1.8) \\
+Test & 7 (5 sine, 2 WEC-Sim) & 41,398 (17.2) \\
+\bottomrule
+\end{tabular}
+\caption{File-level data split (seed 42).}
+\label{tab:split}
+\end{table}
+
+\section{Methodology}
+
+\paragraph{Input and output.} All models get the same input: the last 10 seconds of readings (40 readings, one every 0.25\,s) from the seven sensors described in the Dataset section, scaled with the training-set mean and standard deviation. A window never crosses from one file into another. The output is one number: the permeate flow (L/min) at the last reading. The models do not see past permeate flow, so they cannot simply copy the previous value.
+
+\paragraph{Baseline (M0).} M0 is a two-layer LSTM (Figure~\ref{fig:arch}). The first LSTM layer (128 units) reads the 40 readings in time order and keeps a memory of what happened. The second layer (32 units) builds on this memory. Its last hidden state, a summary of the 10 seconds, goes through a dense layer (16 units, ReLU) and an output layer that gives the prediction. The layer sizes follow \citet{zhu2017deep}. An LSTM suits this task because the permeate flow reacts to pressure changes over a few seconds, not instantly. M0 has 91,425 parameters (357\,KB in 32-bit) and needs about 3.6 million multiply-accumulate operations (MACs) per prediction. Almost all of this cost is in the LSTM layers, because they repeat their work at each of the 40 time steps. We counted parameters and MACs with standard formulas and checked them with the profiling tool ptflops: the parameter counts match exactly, and ptflops reports about 3.7 million MACs, slightly more because it also counts small element-wise operations.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_m0_architecture.png}
+\caption{Architecture of the baseline M0, with the parameters and MACs of each block.}
+\label{fig:arch}
+\end{figure*}
+
+\paragraph{Training setup.} All models are trained from scratch (no pretrained weights) with the Adam optimiser, learning rate 0.001, batch size 256 and mean squared error (MSE) loss. Training runs for up to 30 epochs and stops early if the validation RMSE does not improve for 5 epochs; the epoch with the lowest validation RMSE is kept. Each model is trained with three seeds (42, 43, 44) and we report the mean $\pm$ standard deviation. Training used a Tesla T4 GPU on Google Colab (PyTorch 2). For M1 and M2, the 10 MC runs are done together as one batch (the input is copied 10 times), which is much faster than running them one by one. All costs in Section~\ref{sec:results} are measured in one session on one CPU (Section~\ref{sec:setup}).
+
+\paragraph{Baseline results.} Before full training, we ran an \emph{overfit-one-batch} test: a new M0 was trained on only 64 windows. Its loss fell from 1.28 to about 0.002 for all three seeds, which shows that the model and training code work. Table~\ref{tab:m0} compares M0 with two simple references on the validation set: always predicting the training mean, and linear regression on the seven sensors at the last reading. M0 halves the error of linear regression, and the three seeds give almost the same result. One training run took about 2 minutes. Figure~\ref{fig:m0loss} shows the loss curves. The training loss drops quickly in the first two epochs. The validation loss stays higher, because the training set is mostly ramp files while the validation set has only sine files, but it keeps improving slowly and does not rise sharply, so early stopping picks a good epoch (epochs 15, 15 and 10). Because the validation set is small and its curve is noisy, the chosen epoch is partly a matter of chance; the small spread across seeds suggests this has little effect. The test set was not used.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Model} & \textbf{RMSE (L/min)} & \textbf{MAE (L/min)} \\
+\midrule
+Mean predictor & 1.554 & 1.308 \\
+Linear regression & 0.396 & 0.256 \\
+\textbf{M0 (LSTM)} & \textbf{\pmv{0.199}{0.001}} & \textbf{\pmv{0.110}{0.003}} \\
+\bottomrule
+\end{tabular}
+\caption{Validation results of M0 (3 seeds) and the simple reference models.}
+\label{tab:m0}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/fig_m0_loss_curves.png}
+\caption{M0 training and validation loss for each seed. The dashed line marks the epoch that was kept.}
+\label{fig:m0loss}
+\end{figure*}
+
+\paragraph{M1: uncertainty with MC Dropout.} M1 is M0 with dropout ($p=0.2$) after each LSTM layer and in the dense head. At prediction time, dropout stays on and M1 runs $T=10$ times on the same input \citep{gal2016dropout}. The mean of the 10 answers is the prediction, and their standard deviation is the uncertainty. M1 has the same size as M0, but the 10 runs make each prediction about 10 times more expensive in MACs (about 37.0 million). Because the 10 runs share one batch, M1 is only about 3.3 times slower than M0 on the CPU (Section~\ref{sec:results}). Dropout may also raise the error slightly. If the cost is too high, we will try $T=3$ or $T=5$.
+
+\paragraph{M2: a small student by knowledge distillation.} M2 is a much smaller LSTM: one layer with 32 units, a dense layer with 16 units and the output layer. It keeps dropout and MC Dropout, so it can also report its uncertainty. M2 learns from both the true values and the predictions of M1 (the teacher) \citep{hinton2015distilling}, using the loss
+\[
+\mathcal{L} = 0.5\,\mathrm{MSE}(\hat{y}_S, y) + 0.5\,\mathrm{MSE}(\hat{y}_S, \bar{y}_T),
+\]
+where $\hat{y}_S$ is the student's prediction, $y$ the true value and $\bar{y}_T$ the teacher's mean prediction (10 MC runs). Each student learns from the M1 trained with the same seed. M2 is expected to lose some accuracy, and its uncertainty may be less reliable. If it loses too much, we will use a larger student. Table~\ref{tab:cost} compares the size and MACs of the three models.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Params} & \textbf{Size} & \textbf{Runs} & \textbf{MACs} \\
+\midrule
+M0 & 91,425 & 357\,KB & 1 & 3.7\,M \\
+M1 & 91,425 & 357\,KB & 10 & 37.0\,M \\
+M2 & 5,793 & 23\,KB & 10 & 2.2\,M \\
+\bottomrule
+\end{tabular}
+\caption{Size and MACs of each model per prediction (MACs from ptflops). M2 has 15.8$\times$ fewer parameters than M1. Measured latency and memory are in Table~\ref{tab:main}.}
+\label{tab:cost}
+\end{table}
+
+\paragraph{LABEEB.} For each input, M2 makes a prediction and gives its uncertainty $u$. If $u \le \tau$, LABEEB uses M2's prediction; otherwise it calls M1. We set $\tau$ to the 80th percentile of M2's uncertainty on the validation set, so M1 should be called for about 20\% of inputs, and we also test the 70th and 90th percentiles. If a share $r$ of inputs is sent to M1, the expected cost per prediction is $C(\text{M2}) + r \cdot C(\text{M1})$, both in MACs and in time; we report this estimate and also measure LABEEB directly (Section~\ref{sec:efficiency}). LABEEB is not expected to be cheaper than M0, because M0 gives no uncertainty at all; LABEEB pays for knowing when a prediction may be wrong. We report this comparison as well and also test fewer MC runs for M2 ($T=5$) to reduce its cost. Finally, a rule-based scheduler, inspired by \citet{perin2023ease} and \citet{tian2026aeasm}, picks a simulated computing node using battery level, renewable energy, workload and computing capacity; it will be evaluated in the final project.
+
+\paragraph{Hypotheses.} \textbf{H1:} M1's RMSE will be at most 10\% higher than M0's, and the 20\% most uncertain M1 predictions will contain at least 40\% of the largest errors (top 10\%), compared with about 20\% for random selection. \textbf{H2:} M2 will have at least 4$\times$ fewer parameters than M1 with an RMSE within 10\% of both M0 and M1. Compared with always using M1, LABEEB will keep the RMSE within 5\% of M1, call M1 for no more than 20\% of predictions, and reduce average inference time and estimated energy by at least 30\%. These targets are exploratory.
+
+\paragraph{Experiments.} Table~\ref{tab:exp} lists the experiments. There are two ablations. E1b runs the trained M1 once with dropout switched off and with 1, 3, 5, 10 and 20 MC runs, which separates the effect of training with dropout from the effect of the MC runs. E4 trains M2 once with and once without the teacher to see whether distillation helps. To keep comparisons fair, all models use the same split, windows, inputs, scaling, training setup and seeds. MC runs are always done as one batch, the same way for every model. Dropout, the number of MC runs and $\tau$ are chosen on the validation set, and the test set is used only once for the final results.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\begin{tabular}{@{}p{0.45cm}p{1.6cm}p{3.3cm}p{1.0cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Comparison} & \textbf{Question} & \textbf{Status} \\
+\midrule
+E1 & M1 vs M0 & Does MC Dropout give useful uncertainty without hurting accuracy? (H1) & Done \\
+E1b & M1 dropout off / 1--20 runs & Is any change caused by training with dropout or by the MC runs? (ablation) & Done \\
+E2 & M2 vs M1 & How much cost is saved and how much accuracy is lost? (H2) & Done \\
+E3 & M2 vs M0 & Does the small model stay close to the baseline? & Done \\
+E4 & M2 with vs without distillation & Does learning from the teacher help? (ablation) & Done \\
+E5 & LABEEB vs always M1, M0, random routing & Does calling M1 only when unsure save cost and keep accuracy? (H2) & Done \\
+E6 & Scheduler vs fixed node & Does rule-based node choice save resources? (simulated) & Final project \\
+\bottomrule
+\end{tabular}
+\caption{Experiments and their status.}
+\label{tab:exp}
+\end{table}
+
+\paragraph{Metrics.} Accuracy is measured with RMSE and MAE in L/min; because this is a regression task, these replace accuracy and F1. Uncertainty quality is the share of the 10\% largest errors found among the 20\% most uncertain predictions. Cost is measured with the number of parameters, model size, MACs per prediction, CPU latency and peak memory. Energy is estimated as CPU time $\times$ average CPU power; since all models run on the same CPU, relative energy savings equal relative time savings. For LABEEB, we also report the share of predictions sent to M1.
+
+\section{Preliminary Results}
+\label{sec:results}
+
+All results in this section are on the \textbf{validation set} (4,055 windows) and are the mean $\pm$ standard deviation over seeds 42, 43 and 44. The test set has not been used.
+
+\subsection{Experimental setup}
+\label{sec:setup}
+
+\paragraph{Hardware and software.} Training ran on a Tesla T4 GPU on Google Colab with PyTorch 2. All costs were measured afterwards in \emph{one} session on \emph{one} CPU (Intel Xeon @ 2.00\,GHz, Colab), with one input (batch size 1) and one thread. Latency is the median of 300 runs after 30 warm-up runs, and we also report the interquartile range (IQR). MACs were counted with ptflops. Peak memory is the weights plus the largest working memory during one prediction, read from the PyTorch profiler. The Item~2 latencies were measured on a different Colab CPU (2.20\,GHz), so they are replaced by these numbers.
+
+\paragraph{Training settings.} M1 and M2 use exactly the M0 settings (Section~4). The only differences are dropout $p=0.2$, the MC prediction ($T=10$) used for early stopping, and, for M2, the distillation loss with weight 0.5. The random dropout masks at prediction time use a fixed seed, so the results can be repeated. One training run took about 3.1 minutes for M1 and 2.3 minutes for M2. The overfit-one-batch test passed for all M1 and M2 runs. One run of M2 without the teacher (seed 42) ended at loss 0.014, just above our 0.01 pass line, but its training and validation results are normal. M0's accuracy is taken from the Item~2 runs; its weights were not saved, which does not affect timing because timing does not depend on the weight values.
+
+\paragraph{LABEEB.} For each seed, M1 and M2 of the same seed are combined. $\tau$ is the 70th, 80th or 90th percentile of M2's uncertainty on the validation set. To check that the uncertainty is what helps, we also send the same share of inputs to M1 \emph{at random}. Finally, we measure LABEEB directly: 1,000 random validation windows are given one at a time to the seed-42 models on the CPU, with the real if/else decision.
+
+\subsection{Main comparison}
+
+Table~\ref{tab:main} gives the main results.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lccrrrcrc@{}}
+\toprule
+\textbf{Model} & \textbf{RMSE} & \textbf{MAE} & \textbf{Params} & \textbf{Size} & \textbf{MACs} & \textbf{Latency (ms)} & \textbf{Peak mem.} & \textbf{Largest errors} \\
+ & (L/min) & (L/min) & (M) & (MB) & (G) & median (IQR) & (MB) & \textbf{caught} \\
+\midrule
+M0 -- Baseline & \textbf{\pmv{0.199}{0.001}} & \textbf{\pmv{0.110}{0.003}} & 0.0914 & 0.353 & 0.0037 & \textbf{0.99} (0.08) & 0.38 & -- \\
+M1 -- MC Dropout & \pmv{0.221}{0.002} & \pmv{0.137}{0.004} & 0.0914 & 0.353 & 0.0370 & 3.23 (0.36) & 0.98 & \pmv{46\%}{9} \\
+M2 -- Distilled & \pmv{0.244}{0.005} & \pmv{0.153}{0.004} & \textbf{0.0058} & \textbf{0.025} & \textbf{0.0022} & 1.05 (0.09) & \textbf{0.20} & \pmv{46\%}{1} \\
+\midrule
+LABEEB ($\tau_{80}$) & \pmv{0.231}{0.003} & \pmv{0.144}{0.004} & 0.0972 & 0.378 & 0.0096 & 1.10 (0.22), mean 1.70 & 1.00 & 20\% to M1 \\
+\bottomrule
+\end{tabular}}
+\caption{Main comparison on the validation set (3 seeds). RMSE and MAE replace accuracy because this is regression. All costs were measured on one CPU in one session, per prediction. ``Largest errors caught'' is the share of the 10\% largest errors found in the 20\% most uncertain predictions (random selection: 20\%). LABEEB stores both models; its latency was measured end to end, and its mean is the fair summary because 80\% of inputs take the fast path and 20\% the slow path.}
+\label{tab:main}
+\end{table*}
+
+\paragraph{M1 vs M0 (E1).} M1's RMSE is 0.221, 10.9\% higher than M0's 0.199, so it just misses the 10\% target of H1. The uncertainty part of H1 is met: the 20\% most uncertain M1 predictions contain 46\% of the largest errors, more than twice the 20\% expected from random selection and above the 40\% target. Where M1 is sure (the other 80\%), its RMSE is 0.185; where it is unsure, its RMSE is 0.328. M1 also costs more: 10$\times$ the MACs of M0 and 3.3$\times$ its time. The loss curves (Figure~\ref{fig:m1m2loss}, top) show stable training. The validation loss is lower than the training loss because dropout makes training harder on purpose. The best epochs were 19, 18 and 28; seed 44 was still improving slowly near the 30-epoch limit.
+
+\paragraph{M2 vs M1 and M0 (E2, E3).} M2 has 15.8$\times$ fewer parameters, a 14$\times$ smaller file, 16.6$\times$ fewer MACs and 5$\times$ less peak memory than M1, so the size part of H2 is clearly met. Its RMSE is 0.244: 10.3\% higher than M1 and 22\% higher than M0, so the accuracy part of H2 is not met. The most important result for LABEEB is that M2 keeps the teacher's uncertainty quality: its 20\% most uncertain predictions contain 46\% of the largest errors, with a much smaller spread across seeds ($\pm$1 point vs $\pm$9 for M1). Its RMSE is 0.194 where it is sure and 0.383 where it is unsure. M2 is 3.1$\times$ faster than M1 and about as fast as M0, even though it runs 10 times.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_m1_loss_curves.png}\\[2pt]
+\includegraphics[width=\columnwidth]{figures/fig_m2_loss_curves.png}
+\caption{Training and validation loss of M1 (top) and M2 (bottom) for each seed. The dashed line marks the epoch that was kept.}
+\label{fig:m1m2loss}
+\end{figure}
+
+\subsection{Ablation study}
+
+\paragraph{E1b: training with dropout vs MC runs.} Table~\ref{tab:e1b} and Figure~\ref{fig:e1b} take the trained M1 and change only how it predicts. With dropout switched off, M1 reaches 0.202, almost the same as M0 (0.199). Training with dropout therefore did not hurt the model. M1's extra error comes from MC averaging: one dropout run is very noisy (0.352), and averaging more runs brings the error down (0.261 with 3 runs, 0.221 with 10, 0.212 with 20). The uncertainty signal needs few runs: 3 runs already catch 40\% of the largest errors, and more than 10 runs add little. M2 shows the same pattern (dropout off 0.227; 3, 10 and 20 runs: 0.279, 0.244, 0.236).
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{M1 setting} & \textbf{RMSE (L/min)} & \textbf{Errors caught} \\
+\midrule
+Dropout off, 1 pass & \pmv{0.202}{0.002} & -- \\
+MC, 1 run & \pmv{0.352}{0.005} & -- \\
+MC, 3 runs & \pmv{0.261}{0.003} & \pmv{40\%}{3} \\
+MC, 5 runs & \pmv{0.237}{0.005} & \pmv{43\%}{3} \\
+MC, 10 runs (M1) & \pmv{0.221}{0.002} & \pmv{46\%}{9} \\
+MC, 20 runs & \pmv{0.212}{0.002} & \pmv{44\%}{6} \\
+\bottomrule
+\end{tabular}
+\caption{Ablation E1b: the same trained M1 with dropout off or with a different number of MC runs (M0: 0.199).}
+\label{tab:e1b}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_m1_ablation_mc_runs.png}
+\caption{Ablation E1b. Left: M1's validation RMSE against the number of MC runs, compared with M1 with dropout off and with M0. Right: share of the 10\% largest errors found in the 20\% most uncertain predictions.}
+\label{fig:e1b}
+\end{figure}
+
+\paragraph{E4: does distillation help?} Table~\ref{tab:e4} and Figure~\ref{fig:e4} compare M2 trained with the teacher ($\alpha=0.5$) and the same M2 trained on the true values only ($\alpha=0$). The two are equal within the seed spread (0.244 vs 0.240), and both catch about 46--47\% of the largest errors. So in our setting, distillation did \emph{not} improve the student: the reduction in cost comes from the smaller architecture, not from learning from the teacher. A likely reason is that, for regression, the teacher's output is a single number that is itself less accurate than the true value (0.221 for M1), so it adds little information. In classification, by contrast, the teacher's full set of class probabilities carries extra information \citep{hinton2015distilling}.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{M2 trained} & \textbf{RMSE} & \textbf{MAE} & \textbf{Caught} \\
+\midrule
+With teacher ($\alpha=0.5$) & \pmv{0.244}{0.005} & \pmv{0.153}{0.004} & \pmv{46\%}{1} \\
+Without teacher ($\alpha=0$) & \pmv{0.240}{0.001} & \pmv{0.150}{0.002} & \pmv{47\%}{6} \\
+\bottomrule
+\end{tabular}}
+\caption{Ablation E4: M2 with and without knowledge distillation (validation, 3 seeds).}
+\label{tab:e4}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_m2_ablation_kd.png}
+\caption{Ablation E4. Left: validation RMSE of M1 (the teacher) and of M2 with and without the teacher (dotted line: M0). Right: share of the largest errors caught.}
+\label{fig:e4}
+\end{figure}
+
+\subsection{Efficiency analysis (E5)}
+\label{sec:efficiency}
+
+\paragraph{LABEEB vs always using M1.} With $\tau$ at the 80th percentile, LABEEB sends 20\% of inputs to M1 and reaches an RMSE of 0.231, only 4.4\% above always using M1 and 5.3\% below M2 alone. It needs 9.6 million MACs per prediction instead of 37.0 million (74\% fewer). Its measured mean time is 1.70\,ms instead of 3.23\,ms (47\% less), which equals the estimate $1.05 + 0.2 \times 3.23$. On the measured run, 18.7\% of the 1,000 windows were sent to M1. All three LABEEB targets of H2 are therefore met on the validation set. Because all models use the same CPU, the energy estimate falls by the same 47\%.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Setting} & \textbf{To M1} & \textbf{RMSE} & \textbf{ms} & \textbf{MACs} \\
+\midrule
+Always M1 & 100\% & \pmv{0.221}{0.002} & 3.23 & 37.0\,M \\
+Always M2 & 0\% & \pmv{0.244}{0.005} & 1.05 & 2.2\,M \\
+\midrule
+LABEEB $\tau_{70}$ & 30\% & \textbf{\pmv{0.227}{0.003}} & 2.02 & 13.3\,M \\
+\quad random 30\% & 30\% & \pmv{0.237}{0.003} & 2.02 & 13.3\,M \\
+LABEEB $\tau_{80}$ & 20\% & \textbf{\pmv{0.231}{0.003}} & 1.70 & 9.6\,M \\
+\quad random 20\% & 20\% & \pmv{0.240}{0.005} & 1.70 & 9.6\,M \\
+LABEEB $\tau_{90}$ & 10\% & \textbf{\pmv{0.237}{0.004}} & 1.38 & 5.9\,M \\
+\quad random 10\% & 10\% & \pmv{0.242}{0.004} & 1.38 & 5.9\,M \\
+\midrule
+$\tau_{80}$, M2 with 5 runs & 20\% & \pmv{0.241}{0.006} & 1.52 & 8.5\,M \\
+\bottomrule
+\end{tabular}
+\caption{LABEEB with different thresholds, compared with sending the same share of inputs to M1 at random. Time and MACs are expected values per prediction; for $\tau_{80}$ the measured mean is also 1.70\,ms.}
+\label{tab:labeeb}
+\end{table}
+
+\paragraph{The uncertainty is what helps.} Table~\ref{tab:labeeb} compares LABEEB with sending the \emph{same} share of inputs to M1 at random, at the same cost. LABEEB is better at all three thresholds (for example 0.231 vs 0.240 at 20\%), and it is better for every seed at every threshold (9 of 9 comparisons). So the gain comes from M2's uncertainty choosing the right inputs, not only from using M1 more often.
+
+\paragraph{The trade-off.} Figure~\ref{fig:acclat} shows accuracy against latency. LABEEB's points lie between M2 and M1, and $\tau$ moves along this line: $\tau_{70}$ is 2.5\% above M1's error at 37\% less time, and $\tau_{90}$ is 7.4\% above M1's error at 57\% less time. Running M2 with 5 instead of 10 MC runs saves only 0.18\,ms but raises the error to 0.241, so 10 runs are the better choice.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_accuracy_vs_latency.png}
+\caption{Accuracy against CPU latency per prediction (validation, 3 seeds). Green circles: LABEEB at three thresholds and with a 5-run M2 (expected cost). Star: LABEEB $\tau_{80}$ measured end to end.}
+\label{fig:acclat}
+\end{figure}
+
+\paragraph{MACs are not time.} M2 needs 16.6$\times$ fewer MACs than M1 but is only 3.1$\times$ faster, and it is about as fast as M0 although it needs 40\% fewer MACs. For models this small, a large part of the time is fixed overhead per call (launching each operation), so counting MACs overstates the savings. This is why we report measured latency.
+
+\paragraph{LABEEB vs M0.} M0 remains both the most accurate (0.199) and the fastest single model (0.99\,ms). LABEEB costs about 0.7\,ms more per prediction and has a higher error, but unlike M0 it tells the operator which predictions may be wrong and spends extra computation only on those. LABEEB also needs memory for both models (1.0\,MB at peak), which is still very small.
+
+\subsection{Preliminary discussion}
+
+\paragraph{What worked.} MC Dropout gives a useful uncertainty signal for permeate flow, and a 15.8$\times$ smaller student keeps this signal. Using that signal to call M1 for only 20\% of inputs keeps the error within 5\% of M1 at about half the time, and it clearly beats random routing. Training was stable across seeds.
+
+\paragraph{What did not work.} Both accuracy targets were missed: M1 is 10.9\% worse than M0 (target 10\%), and M2 is 10.3\% worse than M1 and 22\% worse than M0. The ablation shows that most of M1's loss comes from averaging only 10 noisy dropout runs, not from training with dropout. Distillation did not improve the student. Table~\ref{tab:hyp} summarises the hypotheses.
+
+\begin{table}[t]
+\centering
+\small
+\footnotesize\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}p{4.9cm}lc@{}}
+\toprule
+\textbf{Hypothesis} & \textbf{Result} & \\
+\midrule
+H1: M1 RMSE $\le$ 10\% above M0 & +10.9\% & $\times$ \\
+H1: top 20\% uncertain hold $\ge$ 40\% of largest errors & 46\% & \yes \\
+H2: M2 $\ge$ 4$\times$ fewer params than M1 & 15.8$\times$ & \yes \\
+H2: M2 RMSE within 10\% of M0 / M1 & +22\% / +10.3\% & $\times$ \\
+H2: LABEEB RMSE within 5\% of M1 & +4.4\% & \yes \\
+H2: M1 called for $\le$ 20\% & 20\% & \yes \\
+H2: $\ge$ 30\% less time and energy & $-$47\% & \yes \\
+\bottomrule
+\end{tabular}
+\caption{Hypotheses on the validation set (preliminary).}
+\label{tab:hyp}
+\end{table}
+
+\paragraph{What remains uncertain.} (1)~$\tau$ was chosen and evaluated on the same small validation set, so the 20\% share is guaranteed there. The test set is mostly WEC-Sim data, which the models have not seen, so M1 may be called more or less often there; this will be checked once, at the end. (2)~The validation set has only 5 sine files, so small differences (such as E4) may not be meaningful. (3)~Energy was estimated from CPU time on a cloud CPU, not measured on a low-power device. (4)~The scheduler (E6) is not evaluated yet.
+
+\paragraph{Next steps.} We will evaluate all models once on the test set, including how often LABEEB calls M1 on WEC-Sim data; try a teacher with dropout switched off (0.202) and other values of $\alpha$; test fewer MC runs for M1; and run the scheduler simulation (E6).
+
+\paragraph{Reproducibility.} All code, the data split, the result files and Colab notebooks (\texttt{notebooks/04}--\texttt{06}) are in our GitHub repository. The dataset and model weights are not stored there; \texttt{data/README.md} explains how to download the data.
+
+\section*{AI-Use Statement}
+
+We used Claude (Anthropic) to help summarise papers, analyse the dataset, write the training and evaluation code, analyse the results, and draft and edit the text of this document. We checked all references against their original sources and verified all numbers by running the code; all results come from our own runs. All decisions and content are our responsibility.
+
+\bibliography{references}
+
+\end{document}

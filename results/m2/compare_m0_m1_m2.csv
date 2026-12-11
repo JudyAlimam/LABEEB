@@ -1,0 +1,4 @@
+model,val_rmse,val_mae,params,size_kb,top10_errors_in_top20_uncertain
+M0 baseline,0.199 ± 0.001,0.110 ± 0.003,91425,361.0,n/a
+M1 MC Dropout,0.221 ± 0.002,0.137 ± 0.004,91425,361.0,0.46 ± 0.09
+M2 distilled,0.244 ± 0.005,0.153 ± 0.004,5793,25.6,0.46 ± 0.01
