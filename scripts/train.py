@@ -1,4 +1,10 @@
-"""Train and evaluate an LSTM model: M0 (Milestone 2) or M1 = M0 + MC Dropout (Item 3, Step 1).
+"""Train and evaluate an LSTM model: M0 (Milestone 2), M1 = M0 + MC Dropout (Item 3, Step 1),
+or M2 = small student distilled from M1 (Item 3, Step 2).
+
+M2 (knowledge distillation, Hinton et al. 2015): the student learns from
+  loss = (1 - alpha) * MSE(student, true value) + alpha * MSE(student, M1 teacher's MC-mean prediction)
+with alpha = 0.5. The teacher is the trained M1 of the SAME seed (results/m1/seedXX/weights.pt).
+Ablation E4: the same student with alpha = 0 (no teacher), saved as results/m2_no_kd/.
 
 What it does, in order:
  1. Load data, scale with training stats only, build 10 s windows.
@@ -30,8 +36,8 @@ MC_SEED = 1234          # fixed seed for the random dropout masks at prediction 
 
 
 class Windows(Dataset):
-    def __init__(self, files, index):
-        self.files, self.index = files, index
+    def __init__(self, files, index, teacher=None):
+        self.files, self.index, self.teacher = files, index, teacher
 
     def __len__(self):
         return len(self.index)
@@ -39,7 +45,23 @@ class Windows(Dataset):
     def __getitem__(self, i):
         k, t = self.index[i]
         _, x, y = self.files[k]
-        return torch.from_numpy(x[t - WINDOW + 1:t + 1]), torch.tensor(y[t])
+        if self.teacher is None:
+            return torch.from_numpy(x[t - WINDOW + 1:t + 1]), torch.tensor(y[t])
+        return torch.from_numpy(x[t - WINDOW + 1:t + 1]), torch.tensor(y[t]), torch.tensor(self.teacher[i])
+
+
+@torch.no_grad()
+def teacher_predictions(teacher_dir, seed, files, index, device, runs):
+    """M1's MC-mean prediction (scaled units) for every training window, computed once."""
+    path = os.path.join(teacher_dir, f"seed{seed}", "weights.pt")
+    if not os.path.exists(path):
+        raise SystemExit(f"teacher weights not found: {path} (train M1 with --save-weights first)")
+    teacher = LSTMRegressor(**CONFIGS["m1"]).to(device)
+    teacher.load_state_dict(torch.load(path, map_location=device))
+    torch.manual_seed(MC_SEED)
+    dl = DataLoader(Windows(files, index), batch_size=2048)
+    out = [mc_predict(teacher, x.to(device), runs)[0].cpu() for x, _ in dl]
+    return torch.cat(out).numpy().astype(np.float32)
 
 
 def set_seed(s):
@@ -133,11 +155,19 @@ def main(a):
     use_mc = CONFIGS[a.model]["dropout"] > 0
     device = "cuda" if torch.cuda.is_available() else "cpu"
     cfg = CONFIGS[a.model]
-    out = os.path.join(a.out, a.model, f"seed{a.seed}"); os.makedirs(out, exist_ok=True)
+    name = a.model if not (a.model == "m2" and a.alpha == 0) else "m2_no_kd"
+    out = os.path.join(a.out, name, f"seed{a.seed}"); os.makedirs(out, exist_ok=True)
 
     files, index, sc = prepare(a.data, a.splits)
+    distill = a.model == "m2" and a.alpha > 0
+    teacher = None
+    if distill:
+        t0 = time.time()
+        teacher = teacher_predictions(a.teacher_dir, a.seed, files["train"], index["train"], device, a.mc_runs)
+        print(f"teacher (M1 seed {a.seed}) predictions for {len(teacher)} training windows "
+              f"in {time.time() - t0:.0f} s")
     g = torch.Generator().manual_seed(a.seed)
-    train_dl = DataLoader(Windows(files["train"], index["train"]), batch_size=a.batch, shuffle=True,
+    train_dl = DataLoader(Windows(files["train"], index["train"], teacher), batch_size=a.batch, shuffle=True,
                           generator=g, num_workers=2, drop_last=True)
     val_dl = DataLoader(Windows(files["val"], index["val"]), batch_size=1024)
 
@@ -153,9 +183,12 @@ def main(a):
     t_start = time.time()
     for epoch in range(1, a.epochs + 1):
         model.train(); total, n = 0.0, 0
-        for x, y in train_dl:
-            x, y = x.to(device), y.to(device)
-            opt.zero_grad(); loss = nn.functional.mse_loss(model(x), y); loss.backward()
+        for batch in train_dl:
+            x, y = batch[0].to(device), batch[1].to(device)
+            opt.zero_grad(); pred = model(x); loss = nn.functional.mse_loss(pred, y)
+            if distill:   # knowledge distillation: also copy the teacher (M1)
+                loss = (1 - a.alpha) * loss + a.alpha * nn.functional.mse_loss(pred, batch[2].to(device))
+            loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step()
             total += loss.item() * len(y); n += len(y)
         v = evaluate(model, val_dl, sc, device)          # dropout OFF (single pass)
@@ -179,7 +212,8 @@ def main(a):
     val = mc_metrics(model, val_dl, sc, device, a.mc_runs) if use_mc else evaluate(model, val_dl, sc, device)
     buf = io.BytesIO(); torch.save(best_state, buf)
     result = {
-        "model": a.model, "seed": a.seed, "config": {**cfg, "hidden": list(cfg["hidden"])},
+        "model": name, "seed": a.seed,
+        "distillation": {"alpha": a.alpha, "teacher": f"m1/seed{a.seed}"} if a.model == "m2" else None, "config": {**cfg, "hidden": list(cfg["hidden"])},
         "setup": {"window": WINDOW, "batch": a.batch, "lr": a.lr, "optimizer": "Adam", "loss": "MSE",
                   "max_epochs": a.epochs, "patience": a.patience, "device": device,
                   "gpu": torch.cuda.get_device_name(0) if device == "cuda" else None,
@@ -218,7 +252,9 @@ def main(a):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--model", default="m0", choices=["m0", "m1"])   # M2 (distillation) is added in Step 2
+    p.add_argument("--model", default="m0", choices=["m0", "m1", "m2"])
+    p.add_argument("--alpha", type=float, default=0.5, help="M2 only: weight of the teacher loss (0 = no teacher)")
+    p.add_argument("--teacher-dir", default="results/m1")
     p.add_argument("--mc-runs", type=int, default=10)
     p.add_argument("--ablation-runs", type=int, nargs="+", default=[1, 3, 5, 10, 20])
     p.add_argument("--seed", type=int, default=42)
