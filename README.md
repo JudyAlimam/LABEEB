@@ -7,6 +7,8 @@
 CS4085 Deep Learning · Effat University · Fall 2026 · Instructor: Dr. Naila Marir
 Team: Dana Al Mounayer, Jwdee Alamam
 
+**Video demo (1.5 min):** [video/LABEEB_Demo.mp4](video/LABEEB_Demo.mp4)
+
 ## Overview
 
 LABEEB predicts **permeate flow** (fresh-water output, L/min) of a reverse-osmosis desalination system.
@@ -43,7 +45,9 @@ LABEEB/
 │   ├── plot_m0.py                            M2 Step 2: mean +/- std over seeds, loss curves
 │   ├── plot_m1.py                            Item 3 Step 1: M1 summary, M0 vs M1 table, MC-runs ablation figure
 │   ├── plot_m2.py                            Item 3 Step 2: M2 summary, M0/M1/M2 table, distillation ablation figure
-│   └── evaluate.py                           Item 3 Step 3: same-CPU profiling, LABEEB routing, final table and figure
+│   ├── evaluate.py                           Item 3 Step 3: same-CPU profiling, LABEEB routing, final table and figure
+│   ├── evaluate_test.py                      Final: test set (used once) and error analysis
+│   └── plot_report_figures.py                Final report: M2/LABEEB architecture figure, loss curves of all models
 ├── splits/
 │   ├── splits.json                           exact file list for train, validation and test
 │   ├── split_files.csv                       each file, its split, rows and pressure range
@@ -78,25 +82,36 @@ LABEEB/
 │   │   ├── fig_m2_loss_curves.png, fig_m2_ablation_kd.png
 │   │   └── seed42/ seed43/ seed44/
 │   ├── m2_no_kd/seed42/ seed43/ seed44/      E4: the same M2 trained without the teacher
-│   └── final/                                Item 3 Step 3: everything on ONE CPU in ONE session
+│   ├── final/                                Item 3 Step 3: everything on ONE CPU in ONE session
 │       ├── main_table.csv                    M0, M1, M2, LABEEB: RMSE, MAE, params, MB, MACs, latency (median, IQR), memory
 │       ├── labeeb.csv                        E5: LABEEB at tau 70/80/90, random routing, faster M2
 │       ├── profile.json, summary.json        all raw measurements and per-seed results
-│       └── fig_accuracy_vs_latency.png       accuracy vs latency figure
+│   │   ├── fig_accuracy_vs_latency.png       accuracy vs latency figure
+│   │   └── fig_m2_labeeb_architecture.png, fig_loss_curves_all.png   final report figures
+│   ├── rerun/m0/seed42/ seed43/ seed44/      M0 re-trained (same settings) so its weights exist for the test set
+│   └── test/                                 final test set (used once) and error analysis
+│       ├── test_table.csv, error_analysis.csv, summary.json
+│       └── fig_error_analysis.png
 ├── notebooks/
 │   ├── 01_data_check_and_split.ipynb         Colab: runs the data check and split
 │   ├── 02_train_m0.ipynb                     Colab: trains M0 with 3 seeds and makes the curves
 │   ├── 03_profile_models.ipynb               Colab: profiles M0, M1, M2 (MACs and CPU latency)
 │   ├── 04_train_m1.ipynb                     Colab: Item 3 Step 1, trains M1 with 3 seeds and compares with M0
 │   ├── 05_train_m2.ipynb                     Colab: Item 3 Step 2, trains M2 with and without the teacher
-│   └── 06_evaluate.ipynb                     Colab: Item 3 Step 3, profiles all models and runs LABEEB
+│   ├── 06_evaluate.ipynb                     Colab: Item 3 Step 3, profiles all models and runs LABEEB
+│   ├── 07_test_and_error_analysis.ipynb      Colab: final test-set evaluation (once) and error analysis
+│   └── runs/                                 the notebooks as we ran them on Colab (with their outputs)
+├── video/
+│   ├── LABEEB_Demo.mp4                       video demo (1.5 min), end card shows our real results
+│   └── tools/update_end_card.py              script that replaced the target numbers with the results
 └── docs/
     ├── LABEEB__Item1_Proposal.pdf            Item 1: project proposal
     ├── LABEEB_Item2_Milestone1.pdf           Item 2, Milestone 1: literature, gap, data check, split
     ├── LABEEB_Item2_Milestone1_Report.pdf    Item 2, Milestone 1: Introduction, Related Work, Dataset (ACL format)
     ├── LABEEB_Item2_Milestone2_Report.pdf    Item 2, Milestone 2: report with Methodology and M0 results
-    ├── LABEEB_Item3_Report.pdf               Item 3: full report with the preliminary Results section (ACL format)
-    ├── report_latex/                         LaTeX source of the Item 3 report (for Overleaf)
+    ├── LABEEB_Item3_Report.pdf               Item 3: report with the preliminary Results section (ACL format)
+    ├── LABEEB_Final_Report.pdf               Final report (ACL format, follows the course Report Guideline)
+    ├── report_latex/                         LaTeX source of both reports (for Overleaf)
     ├── M1_M2_design.md                       Milestone 2 Step 3: what M1 and M2 change and why
     └── experiment_plan.md                    Milestone 2 Step 4: experiments E1-E6, fairness rules, metrics
 ```
@@ -165,5 +180,18 @@ All costs measured on one CPU (Intel Xeon @ 2.00 GHz, Colab) in one session. The
 - **H1:** uncertainty part met (46% ≥ 40%); accuracy part just missed (+10.9% vs ≤ 10%). **H2:** size met (15.8×); M2 accuracy missed (+10.3% vs M1, +22% vs M0); LABEEB targets met.
 - M0 is still the most accurate and fastest; LABEEB pays about 0.7 ms extra to know when a prediction may be wrong.
 
-Full details: `docs/LABEEB_Item3_Report.pdf` (Section 5).
+## Final results on the test set (used once, 3 seeds)
 
+The test set is 88% unseen ocean-wave (WEC-Sim) data. tau is kept from validation.
+
+| Model | Test RMSE | Sine | WEC-Sim | < 1 L/min | ≥ 4 L/min | Sent to M1 | Largest errors caught |
+|---|---|---|---|---|---|---|---|
+| M0 | **0.196 ± 0.016** | **0.180** | **0.198** | **0.141** | **0.368** | – | – |
+| M1 | 0.201 ± 0.018 | 0.200 | 0.201 | 0.212 | 0.380 | 100% | 13% |
+| M2 | 0.205 ± 0.013 | 0.218 | 0.204 | 0.247 | 0.389 | 0% | 15% |
+| LABEEB | 0.204 ± 0.013 | 0.207 | 0.204 | 0.222 | 0.389 | 2.2% | – |
+
+- All models are close on the test set; the differences are within the seed spread.
+- The uncertainty helps at low flow (LABEEB sends 62% of these to M1: 0.247 → 0.222) but misses the largest errors on ocean-wave data (13–15% caught, below random 20%), so the validation threshold sends only 2.2% of test inputs to M1.
+
+Full details: `docs/LABEEB_Final_Report.pdf` (final report) and `docs/LABEEB_Item3_Report.pdf` (Item 3).
