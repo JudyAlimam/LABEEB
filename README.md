@@ -167,21 +167,3 @@ All costs measured on one CPU (Intel Xeon @ 2.00 GHz, Colab) in one session. The
 
 Full details: `docs/LABEEB_Item3_Report.pdf` (Section 5).
 
-## Project status
-
-- [x] Proposal (Item 1)
-- [x] Milestone 1: literature, research gap, data check, data split
-- [x] Milestone 2: M0 baseline, architecture, experiment plan
-  - [x] M0 architecture diagram, parameters and MACs
-  - [x] M1 and M2 designed (docs/M1_M2_design.md)
-  - [x] Experiment plan (docs/experiment_plan.md)
-  - [x] M0 trained (3 seeds): validation RMSE 0.199 ± 0.001 L/min vs 0.396 for linear regression
-  - [x] Methodology section written
-- [x] Item 3: preliminary results
-  - [x] Step 1: M1 (MC Dropout) trained with 3 seeds, compared with M0 (E1)
-  - [x] Step 2: M2 distilled from M1, 3 seeds (E2, E3)
-  - [x] Step 3: all models measured on the same CPU; LABEEB evaluated (E5)
-  - [x] Step 4: ablations E1b (MC runs, dropout off) and E4 (with vs without teacher)
-  - [x] Step 5: results table and figures (accuracy vs latency, ablations)
-  - [x] Step 6: Results section (docs/LABEEB_Item3_Report.pdf)
-- [ ] Final project: test-set evaluation (once), scheduler simulation (E6), poster, video
