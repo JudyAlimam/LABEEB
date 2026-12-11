@@ -82,11 +82,16 @@ LABEEB/
 │   │   ├── fig_m2_loss_curves.png, fig_m2_ablation_kd.png
 │   │   └── seed42/ seed43/ seed44/
 │   ├── m2_no_kd/seed42/ seed43/ seed44/      E4: the same M2 trained without the teacher
-│   └── final/                                Item 3 Step 3: everything on ONE CPU in ONE session
+│   ├── final/                                Item 3 Step 3: everything on ONE CPU in ONE session
 │       ├── main_table.csv                    M0, M1, M2, LABEEB: RMSE, MAE, params, MB, MACs, latency (median, IQR), memory
 │       ├── labeeb.csv                        E5: LABEEB at tau 70/80/90, random routing, faster M2
 │       ├── profile.json, summary.json        all raw measurements and per-seed results
-│       └── fig_accuracy_vs_latency.png       accuracy vs latency figure
+│   │   ├── fig_accuracy_vs_latency.png       accuracy vs latency figure
+│   │   └── fig_m2_labeeb_architecture.png, fig_loss_curves_all.png   final report figures
+│   ├── rerun/m0/seed42/ seed43/ seed44/      M0 re-trained (same settings) so its weights exist for the test set
+│   └── test/                                 final test set (used once) and error analysis
+│       ├── test_table.csv, error_analysis.csv, summary.json
+│       └── fig_error_analysis.png
 ├── notebooks/
 │   ├── 01_data_check_and_split.ipynb         Colab: runs the data check and split
 │   ├── 02_train_m0.ipynb                     Colab: trains M0 with 3 seeds and makes the curves
@@ -102,8 +107,9 @@ LABEEB/
     ├── LABEEB_Item2_Milestone1.pdf           Item 2, Milestone 1: literature, gap, data check, split
     ├── LABEEB_Item2_Milestone1_Report.pdf    Item 2, Milestone 1: Introduction, Related Work, Dataset (ACL format)
     ├── LABEEB_Item2_Milestone2_Report.pdf    Item 2, Milestone 2: report with Methodology and M0 results
-    ├── LABEEB_Item3_Report.pdf               Item 3: full report with the preliminary Results section (ACL format)
-    ├── report_latex/                         LaTeX source of the Item 3 report (for Overleaf)
+    ├── LABEEB_Item3_Report.pdf               Item 3: report with the preliminary Results section (ACL format)
+    ├── LABEEB_Final_Report.pdf               Final report (ACL format, follows the course Report Guideline)
+    ├── report_latex/                         LaTeX source of both reports (for Overleaf)
     ├── M1_M2_design.md                       Milestone 2 Step 3: what M1 and M2 change and why
     └── experiment_plan.md                    Milestone 2 Step 4: experiments E1-E6, fairness rules, metrics
 ```
@@ -172,7 +178,21 @@ All costs measured on one CPU (Intel Xeon @ 2.00 GHz, Colab) in one session. The
 - **H1:** uncertainty part met (46% ≥ 40%); accuracy part just missed (+10.9% vs ≤ 10%). **H2:** size met (15.8×); M2 accuracy missed (+10.3% vs M1, +22% vs M0); LABEEB targets met.
 - M0 is still the most accurate and fastest; LABEEB pays about 0.7 ms extra to know when a prediction may be wrong.
 
-Full details: `docs/LABEEB_Item3_Report.pdf` (Section 5).
+## Final results on the test set (used once, 3 seeds)
+
+The test set is 88% unseen ocean-wave (WEC-Sim) data. tau is kept from validation.
+
+| Model | Test RMSE | Sine | WEC-Sim | < 1 L/min | ≥ 4 L/min | Sent to M1 | Largest errors caught |
+|---|---|---|---|---|---|---|---|
+| M0 | **0.196 ± 0.016** | **0.180** | **0.198** | **0.141** | **0.368** | – | – |
+| M1 | 0.201 ± 0.018 | 0.200 | 0.201 | 0.212 | 0.380 | 100% | 13% |
+| M2 | 0.205 ± 0.013 | 0.218 | 0.204 | 0.247 | 0.389 | 0% | 15% |
+| LABEEB | 0.204 ± 0.013 | 0.207 | 0.204 | 0.222 | 0.389 | 2.2% | – |
+
+- All models are close on the test set; the differences are within the seed spread.
+- The uncertainty helps at low flow (LABEEB sends 62% of these to M1: 0.247 → 0.222) but misses the largest errors on ocean-wave data (13–15% caught, below random 20%), so the validation threshold sends only 2.2% of test inputs to M1.
+
+Full details: `docs/LABEEB_Final_Report.pdf` (final report) and `docs/LABEEB_Item3_Report.pdf` (Item 3).
 
 ## Project status
 
@@ -191,4 +211,5 @@ Full details: `docs/LABEEB_Item3_Report.pdf` (Section 5).
   - [x] Step 4: ablations E1b (MC runs, dropout off) and E4 (with vs without teacher)
   - [x] Step 5: results table and figures (accuracy vs latency, ablations)
   - [x] Step 6: Results section (docs/LABEEB_Item3_Report.pdf)
-- [ ] Final project: test-set evaluation (once), scheduler simulation (E6), poster, video
+- [x] Final project: test-set evaluation (once) and error analysis, final report, video demo
+- [ ] Final project: poster, scheduler simulation (E6, future work)
