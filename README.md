@@ -100,7 +100,7 @@ LABEEB/
 │   ├── 05_train_m2.ipynb                     Colab: Item 3 Step 2, trains M2 with and without the teacher
 │   ├── 06_evaluate.ipynb                     Colab: Item 3 Step 3, profiles all models and runs LABEEB
 │   ├── 07_test_and_error_analysis.ipynb      Colab: final test-set evaluation (once) and error analysis
-│   └── runs/                                 the notebooks as we ran them on Colab (with their outputs)
+│   └── runs/                                 notebooks 04-06 as we ran them on Colab (with their outputs)
 ├── video/
 │   ├── LABEEB_Demo.mp4                       video demo (1.5 min), end card shows our real results
 │   └── tools/update_end_card.py              script that replaced the target numbers with the results
@@ -110,7 +110,7 @@ LABEEB/
     ├── LABEEB_Item2_Milestone1_Report.pdf    Item 2, Milestone 1: Introduction, Related Work, Dataset (ACL format)
     ├── LABEEB_Item2_Milestone2_Report.pdf    Item 2, Milestone 2: report with Methodology and M0 results
     ├── LABEEB_Item3_Report.pdf               Item 3: report with the preliminary Results section (ACL format)
-    ├── LABEEB_Final_Report.pdf               Final report (ACL format, follows the course Report Guideline)
+    ├── Final Report.pdf                      Final report (ACL format, follows the course Report Guideline)
     ├── report_latex/                         LaTeX source of both reports (for Overleaf)
     ├── M1_M2_design.md                       Milestone 2 Step 3: what M1 and M2 change and why
     └── experiment_plan.md                    Milestone 2 Step 4: experiments E1-E6, fairness rules, metrics
@@ -194,4 +194,4 @@ The test set is 88% unseen ocean-wave (WEC-Sim) data. tau is kept from validatio
 - All models are close on the test set; the differences are within the seed spread.
 - The uncertainty helps at low flow (LABEEB sends 62% of these to M1: 0.247 → 0.222) but misses the largest errors on ocean-wave data (13–15% caught, below random 20%), so the validation threshold sends only 2.2% of test inputs to M1.
 
-Full details: `docs/LABEEB_Final_Report.pdf` (final report) and `docs/LABEEB_Item3_Report.pdf` (Item 3).
+Full details: `docs/Final Report.pdf` (final report) and `docs/LABEEB_Item3_Report.pdf` (Item 3).
