@@ -88,7 +88,8 @@ LABEEB/
 │   │   ├── profile.json, summary.json        all raw measurements and per-seed results
 │   │   ├── fig_accuracy_vs_latency.png       accuracy vs latency figure
 │   │   └── fig_m2_labeeb_architecture.png, fig_loss_curves_all.png   final report figures
-│   ├── rerun/m0/seed42/ seed43/ seed44/      M0 re-trained (same settings) so its weights exist for the test set
+│   ├── rerun/m0/seed42/ seed43/ seed44/      M0 re-trained (same settings) so its weights exist for the test set;
+│   │                                         it reproduced the Item 2 validation results exactly
 │   └── test/                                 final test set (used once) and error analysis
 │       ├── test_table.csv, error_analysis.csv, summary.json
 │       └── fig_error_analysis.png
@@ -102,13 +103,11 @@ LABEEB/
 │   ├── 07_test_and_error_analysis.ipynb      Colab: final test-set evaluation (once) and error analysis
 │   └── runs/                                 notebooks 04-06 as we ran them on Colab (with their outputs)
 ├── video/
-│   ├── LABEEB_Demo.mp4                       video demo (1.5 min), end card shows our real results
-│   └── tools/update_end_card.py              script that replaced the target numbers with the results
+│   └── LABEEB_Demo.mp4                       video demo (1.5 min), end card shows our real results
 └── docs/
     ├── item1/
     │   └── LABEEB_Item1_Proposal.pdf                 Item 1: project proposal
     ├── item2/
-    │   ├── LABEEB_Item2_Milestone1_Working_Doc.pdf   Milestone 1 working document: literature, gap, data check, split
     │   ├── LABEEB_Item2_Milestone1_Report.pdf        Milestone 1 report: Introduction, Related Work, Dataset (ACL format)
     │   └── LABEEB_Item2_Milestone2_Report.pdf        Milestone 2 report: adds Methodology and M0 results
     ├── item3/
