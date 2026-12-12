@@ -7,7 +7,7 @@
 CS4085 Deep Learning · Effat University · Fall 2026 · Instructor: Dr. Naila Marir
 Team: Dana Al Mounayer, Jwdee Alamam
 
-**Video demo (1.5 min):** [video/LABEEB_Demo.mp4](video/LABEEB_Demo.mp4)
+**Video demo (1.5 min):** [watch on Google Drive](https://drive.google.com/file/d/14Kmmq1lRtkXpZm8enIC4NkdDJgfezRdd/view) (also in [video/LABEEB_Demo.mp4](video/LABEEB_Demo.mp4))
 
 ## Overview
 
@@ -113,8 +113,8 @@ LABEEB/
     ├── item3/
     │   └── LABEEB_Item3_Report.pdf                   Item 3 report: adds the preliminary Results section
     ├── final/
-    │   ├── LABEEB_Final_Report.pdf                   final report (ACL format, follows the course Report Guideline)
-    │   └── LABEEB_Final_Poster.pdf                   final poster (A1)
+    │   ├── Final_Report.pdf                          final report (ACL format, follows the course Report Guideline)
+    │   └── Final_Poster.pdf                          final poster (A1)
     ├── planning/
     │   ├── M1_M2_design.md                           Milestone 2 Step 3: what M1 and M2 change and why
     │   └── experiment_plan.md                        Milestone 2 Step 4: experiments E1-E6, fairness rules, metrics
@@ -203,4 +203,4 @@ The test set is 88% unseen ocean-wave (WEC-Sim) data. tau is kept from validatio
 - All models are close on the test set; the differences are within the seed spread.
 - The uncertainty helps at low flow (LABEEB sends 62% of these to M1: 0.247 → 0.222) but misses the largest errors on ocean-wave data (13–15% caught, below random 20%), so the validation threshold sends only 2.2% of test inputs to M1.
 
-Full details: [final report](docs/final/LABEEB_Final_Report.pdf), [final poster](docs/final/LABEEB_Final_Poster.pdf) and [Item 3 report](docs/item3/LABEEB_Item3_Report.pdf).
+Full details: [final report](docs/final/Final_Report.pdf), [final poster](docs/final/Final_Poster.pdf) and [Item 3 report](docs/item3/LABEEB_Item3_Report.pdf).
