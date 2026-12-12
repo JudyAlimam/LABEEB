@@ -83,9 +83,9 @@ LABEEB/
 │   │   └── seed42/ seed43/ seed44/
 │   ├── m2_no_kd/seed42/ seed43/ seed44/      E4: the same M2 trained without the teacher
 │   ├── final/                                Item 3 Step 3: everything on ONE CPU in ONE session
-│       ├── main_table.csv                    M0, M1, M2, LABEEB: RMSE, MAE, params, MB, MACs, latency (median, IQR), memory
-│       ├── labeeb.csv                        E5: LABEEB at tau 70/80/90, random routing, faster M2
-│       ├── profile.json, summary.json        all raw measurements and per-seed results
+│   │   ├── main_table.csv                    M0, M1, M2, LABEEB: RMSE, MAE, params, MB, MACs, latency (median, IQR), memory
+│   │   ├── labeeb.csv                        E5: LABEEB at tau 70/80/90, random routing, faster M2
+│   │   ├── profile.json, summary.json        all raw measurements and per-seed results
 │   │   ├── fig_accuracy_vs_latency.png       accuracy vs latency figure
 │   │   └── fig_m2_labeeb_architecture.png, fig_loss_curves_all.png   final report figures
 │   ├── rerun/m0/seed42/ seed43/ seed44/      M0 re-trained (same settings) so its weights exist for the test set
@@ -105,15 +105,21 @@ LABEEB/
 │   ├── LABEEB_Demo.mp4                       video demo (1.5 min), end card shows our real results
 │   └── tools/update_end_card.py              script that replaced the target numbers with the results
 └── docs/
-    ├── LABEEB__Item1_Proposal.pdf            Item 1: project proposal
-    ├── LABEEB_Item2_Milestone1.pdf           Item 2, Milestone 1: literature, gap, data check, split
-    ├── LABEEB_Item2_Milestone1_Report.pdf    Item 2, Milestone 1: Introduction, Related Work, Dataset (ACL format)
-    ├── LABEEB_Item2_Milestone2_Report.pdf    Item 2, Milestone 2: report with Methodology and M0 results
-    ├── LABEEB_Item3_Report.pdf               Item 3: report with the preliminary Results section (ACL format)
-    ├── Final Report.pdf                      Final report (ACL format, follows the course Report Guideline)
-    ├── report_latex/                         LaTeX source of both reports (for Overleaf)
-    ├── M1_M2_design.md                       Milestone 2 Step 3: what M1 and M2 change and why
-    └── experiment_plan.md                    Milestone 2 Step 4: experiments E1-E6, fairness rules, metrics
+    ├── item1/
+    │   └── LABEEB_Item1_Proposal.pdf                 Item 1: project proposal
+    ├── item2/
+    │   ├── LABEEB_Item2_Milestone1_Working_Doc.pdf   Milestone 1 working document: literature, gap, data check, split
+    │   ├── LABEEB_Item2_Milestone1_Report.pdf        Milestone 1 report: Introduction, Related Work, Dataset (ACL format)
+    │   └── LABEEB_Item2_Milestone2_Report.pdf        Milestone 2 report: adds Methodology and M0 results
+    ├── item3/
+    │   └── LABEEB_Item3_Report.pdf                   Item 3 report: adds the preliminary Results section
+    ├── final/
+    │   ├── LABEEB_Final_Report.pdf                   final report (ACL format, follows the course Report Guideline)
+    │   └── LABEEB_Final_Poster.pdf                   final poster (A1)
+    ├── planning/
+    │   ├── M1_M2_design.md                           Milestone 2 Step 3: what M1 and M2 change and why
+    │   └── experiment_plan.md                        Milestone 2 Step 4: experiments E1-E6, fairness rules, metrics
+    └── report_latex/                                 LaTeX source of the Item 3 and final reports (for Overleaf)
 ```
 
 ## How to run
@@ -123,7 +129,9 @@ LABEEB/
 - Train M0 (choose a T4 GPU runtime): [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JudyAlimam/LABEEB/blob/main/notebooks/02_train_m0.ipynb)
 - Item 3, Step 1, train M1 (T4 GPU): [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JudyAlimam/LABEEB/blob/main/notebooks/04_train_m1.ipynb) → downloads `m1_results.zip` (keep it: it has M1's weights)
 - Item 3, Step 2, train M2 (T4 GPU, upload `m1_results.zip`): [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JudyAlimam/LABEEB/blob/main/notebooks/05_train_m2.ipynb) → downloads `m2_results.zip`
+- Profile M0, M1, M2 (CPU is enough): [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JudyAlimam/LABEEB/blob/main/notebooks/03_profile_models.ipynb)
 - Item 3, Step 3, evaluate everything (upload both zips): [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JudyAlimam/LABEEB/blob/main/notebooks/06_evaluate.ipynb) → downloads `final_results.zip`
+- Final, test set and error analysis (used once): [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JudyAlimam/LABEEB/blob/main/notebooks/07_test_and_error_analysis.ipynb)
 
 Model weights are not stored in the repository (course rule); they are inside the zips that the notebooks download.
 
@@ -142,6 +150,8 @@ for s in 42 43 44; do python scripts/train.py --model m2 --seed $s --data data/r
 for s in 42 43 44; do python scripts/train.py --model m2 --alpha 0 --seed $s --data data/raw --save-weights; done
 (cd scripts && python plot_m2.py --results ../results)
 python scripts/evaluate.py     --data data/raw --results results
+python scripts/evaluate_test.py --data data/raw --results results   # final only: test set, used once
+python scripts/plot_report_figures.py --results results
 ```
 
 ## Dataset
@@ -165,7 +175,7 @@ NREL, *Experimental Wave Desalination Data with Variable Feed and Pressure Input
 
 ## Preliminary results (Item 3, validation set, 3 seeds)
 
-All costs measured on one CPU (Intel Xeon @ 2.00 GHz, Colab) in one session. The test set has not been used yet.
+All costs measured on one CPU (Intel Xeon @ 2.00 GHz, Colab) in one session. These Item 3 results use the validation set only; the test-set results are in the next section.
 
 | Model | RMSE (L/min) | MAE (L/min) | Params | Size (MB) | MACs (M) | Latency ms, median (IQR) | Peak mem (MB) | Largest errors caught |
 |---|---|---|---|---|---|---|---|---|
@@ -194,4 +204,4 @@ The test set is 88% unseen ocean-wave (WEC-Sim) data. tau is kept from validatio
 - All models are close on the test set; the differences are within the seed spread.
 - The uncertainty helps at low flow (LABEEB sends 62% of these to M1: 0.247 → 0.222) but misses the largest errors on ocean-wave data (13–15% caught, below random 20%), so the validation threshold sends only 2.2% of test inputs to M1.
 
-Full details: `docs/Final Report.pdf` (final report) and `docs/LABEEB_Item3_Report.pdf` (Item 3).
+Full details: [final report](docs/final/LABEEB_Final_Report.pdf), [final poster](docs/final/LABEEB_Final_Poster.pdf) and [Item 3 report](docs/item3/LABEEB_Item3_Report.pdf).
