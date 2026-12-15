@@ -24,7 +24,9 @@ from models import LSTMRegressor, CONFIGS, mc_predict
 from train import Windows, MC_SEED, uncertainty_quality
 
 SEEDS = [42, 43, 44]
-RANGES = [("< 1 L/min", 0, 1), ("1-4 L/min", 1, 4), (">= 4 L/min", 4, 99)]
+# The first group has no lower bound: windows with zero flow become slightly negative (about -1e-7)
+# after scaling and unscaling, so "0 <= y" dropped 128 test windows (instructor feedback, item 9).
+RANGES = [("< 1 L/min", float("-inf"), 1), ("1-4 L/min", 1, 4), (">= 4 L/min", 4, float("inf"))]
 
 
 def load(path, name, device):
