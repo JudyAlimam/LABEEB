@@ -6,7 +6,7 @@
 
 \textbf{Metrics.} RMSE and MAE in L/min. We report the mean $\pm$ standard deviation over the 15 runs, the RMSE per test file, and the RMSE on non-overlapping windows (stride 40) to remove the dependence between overlapping windows. For the uncertainty $u$ we report (a) the Spearman rank correlation between $u$ and the absolute error, and (b) \emph{caught errors}: the share of the 10\% largest errors that fall in the 20\% most uncertain predictions (random ranking: 20\%), separately for sine and WEC-Sim files. Flow groups are $<$1, 1--4 and $\ge$4\,L/min; the first group has no lower bound, so windows with zero flow are counted (an earlier version lost 128 such windows).
 
-\section{Models and Cascades}
+\section{Models and LABEEB}
 
 \textbf{M0 (baseline).} Two LSTM layers \cite{hochreiter1997lstm} (128 and 32 units), a dense layer (16, ReLU) and a linear output; 91{,}425 parameters; deterministic.
 
@@ -18,6 +18,8 @@
 
 \textbf{Non-deep baselines.} Ridge regression on the full flattened window (280 inputs) and LightGBM \cite{ke2017lightgbm} on the same 280 inputs (2000 trees at most, learning rate 0.05, 63 leaves, early stopping on the validation fold).
 
-\textbf{Cascades.} \emph{LABEEB}: M2 (MC) answers; if $u > \tau$, M1 (MC) is called. \emph{Cheap cascade}: M2 (dropout off) answers; if a routing score is above $\tau$, M0 is called. For the cheap cascade we compare three routing scores at the same escalation rate: M2's MC-Dropout $u$ (which costs the 10 MC passes), low feed pressure (free; the direction was chosen on validation), and random routing. $\tau$ is the 70th, 80th or 90th percentile of the score on the validation fold, so 30\%, 20\% or 10\% escalation is \emph{a design choice}, not a result; on new data the observed rate may differ. To compare rules fairly we also route exactly the same share of test windows with each rule (matched rate). Random routing is repeated 1000 times per run; we report its mean and the share of draws that beat the uncertainty rule. Per-file differences are tested with a paired Wilcoxon signed-rank test over the 30 test files (RMSE averaged over seeds).
+\textbf{LABEEB.} For each input, M2 (MC) returns an estimate and its uncertainty $u$. If $u \le \tau$, LABEEB keeps M2's estimate; otherwise the input is escalated to M1 (MC), whose estimate is returned (Fig.~\ref{fig:system}a). $\tau$ is the 70th, 80th or 90th percentile of M2's uncertainty on the validation fold, so escalating 30\%, 20\% or 10\% of inputs is \emph{a design choice}, not a result; on new data the observed rate may differ. The main setting is the 80th percentile.
+
+\textbf{Routing tests.} To check that LABEEB's gain comes from its uncertainty, we also route exactly the same share of test windows (matched rate) by two other rules: low feed pressure (free; the direction was chosen on validation) and random routing, repeated 1000 times per run (we report the mean and the share of draws that beat the uncertainty rule). Per-file differences are tested with a paired Wilcoxon signed-rank test over the 30 test files (RMSE averaged over seeds). We also test a cheaper variant that starts with M2 with dropout off and ends in M0 (Fig.~\ref{fig:system}b), with the same three rules.
 
 \textbf{Latency.} All methods are timed in one session on one CPU core (batch 1, 30 warm-up windows, then 1000 real test windows one by one, end to end including routing). We report mean, median and 95th percentile; the mean is the relevant figure for a cascade because its latency is bimodal.

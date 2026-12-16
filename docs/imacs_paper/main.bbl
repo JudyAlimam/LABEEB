@@ -54,6 +54,11 @@ R.~Shahouni, M.~Abbasi, M.~Dibaj, and M.~Akrami, ``Utilising artificial
   intelligence to predict membrane behaviour in water purification and
   desalination,'' \emph{Water}, vol.~16, no.~20, p. 2940, 2024.
 
+\bibitem{somvanshi2025tinydl}
+S.~Somvanshi, M.~M. Islam, G.~Chhetri \emph{et~al.}, ``From tiny machine
+  learning to tiny deep learning: A survey,'' \emph{ACM Computing Surveys},
+  2025, doi:10.1145/3776588.
+
 \bibitem{shen2022biglittle}
 Z.~Shen, N.~Howard, and J.~Nunez-Yanez, ``Big--little adaptive neural networks
   on low-power near-subthreshold processors,'' \emph{Journal of Low Power
@@ -64,10 +69,10 @@ H.~Rahmath~P, V.~Srivastava, K.~Chaurasia, R.~G. Pacheco, and R.~S. Couto,
   ``Early-exit deep neural network -- {A} comprehensive survey,'' \emph{ACM
   Computing Surveys}, vol.~57, no.~3, pp. 75:1--75:37, 2025.
 
-\bibitem{somvanshi2025tinydl}
-S.~Somvanshi, M.~M. Islam, G.~Chhetri \emph{et~al.}, ``From tiny machine
-  learning to tiny deep learning: A survey,'' \emph{ACM Computing Surveys},
-  2025, doi:10.1145/3776588.
+\bibitem{gal2016dropout}
+Y.~Gal and Z.~Ghahramani, ``Dropout as a {B}ayesian approximation: Representing
+  model uncertainty in deep learning,'' in \emph{Proc. 33rd Int. Conf. Machine
+  Learning (ICML)}, ser. PMLR, vol.~48, 2016, pp. 1050--1059.
 
 \bibitem{ovadia2019trust}
 Y.~Ovadia, E.~Fertig, J.~Ren, Z.~Nado, D.~Sculley, S.~Nowozin, J.~V. Dillon,
@@ -79,11 +84,6 @@ Y.~Ovadia, E.~Fertig, J.~Ren, Z.~Nado, D.~Sculley, S.~Nowozin, J.~V. Dillon,
 W.~Jitkrittum, N.~Gupta, A.~K. Menon, H.~Narasimhan, A.~S. Rawat, and S.~Kumar,
   ``When does confidence-based cascade deferral suffice?'' in \emph{Advances in
   Neural Information Processing Systems 36 (NeurIPS)}, 2023.
-
-\bibitem{gal2016dropout}
-Y.~Gal and Z.~Ghahramani, ``Dropout as a {B}ayesian approximation: Representing
-  model uncertainty in deep learning,'' in \emph{Proc. 33rd Int. Conf. Machine
-  Learning (ICML)}, ser. PMLR, vol.~48, 2016, pp. 1050--1059.
 
 \bibitem{sitterley2025nrel}
 K.~Sitterley, S.~Jenne, and Z.~Binger, ``Experimental wave desalination data

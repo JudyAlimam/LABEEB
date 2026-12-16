@@ -1,7 +1,7 @@
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_system.pdf}
-\caption{The two cascades. (a) LABEEB: M2 with MC Dropout answers and calls M1 when its uncertainty $u$ is above $\tau$. (b) Cheap cascade: M2 with dropout off answers and calls M0 when a routing score is above $\tau$.}
+\caption{(a) LABEEB: the tiny model M2 (MC Dropout) answers every request and calls the larger M1 only when its uncertainty $u$ is above $\tau$. (b) A cheaper variant tested for comparison: M2 with dropout off answers and calls M0 when a routing score is above $\tau$.}
 \label{fig:system}
 \end{figure}
 
@@ -33,7 +33,7 @@ LightGBM (10\,s) & \pmv{0.167}{0.048} & 0.168 & 0.208 & 0.130 & 0.08 & 0.08 & 0.
 \end{tabular}
 \end{table}
 
-\textbf{Single models (Table~\ref{tab:models}, Fig.~\ref{fig:perfile}).} M0 has the lowest error overall, on non-overlapping windows, on sine and on WEC-Sim data, and on 23 of the 30 files (LightGBM wins 4, ridge 2, M2 with dropout off 1). Running the MC passes costs accuracy: the same trained M1 and M2 are more accurate with dropout off (0.147 and 0.155) than as the mean of 10 MC passes (0.163 and 0.168), so the 10 passes only buy an uncertainty estimate. The two non-deep baselines are 10--40 times faster but less accurate; ridge regression fails on the low-pressure sine files (0.298 on sine), and LightGBM is the least stable model across folds (s.d.\ 0.048; 0.194 on the steady-state file). Below 1\,L/min, M0 reaches 0.151 while M2 (MC) reaches 0.242.
+\textbf{Comparison with the baseline M0 (Table~\ref{tab:models}, Fig.~\ref{fig:perfile}).} M0 has the lowest error overall, on non-overlapping windows, on sine and on WEC-Sim data, and on 23 of the 30 files (LightGBM wins 4, ridge 2, M2 with dropout off 1). Running the MC passes costs accuracy: the same trained M1 and M2 are more accurate with dropout off (0.147 and 0.155) than as the mean of 10 MC passes (0.163 and 0.168), so the 10 passes only buy an uncertainty estimate. The two non-deep baselines are 10--40 times faster but less accurate; ridge regression fails on the low-pressure sine files (0.298 on sine), and LightGBM is the least stable model across folds (s.d.\ 0.048; 0.194 on the steady-state file). Below 1\,L/min, M0 reaches 0.151 while M2 (MC) reaches 0.242.
 
 \begin{figure}[t]
 \centering
@@ -42,7 +42,7 @@ LightGBM (10\,s) & \pmv{0.167}{0.048} & 0.168 & 0.208 & 0.130 & 0.08 & 0.08 & 0.
 \label{fig:perfile}
 \end{figure}
 
-\textbf{Does the uncertainty point at the errors? (Table~\ref{tab:unc}).} Averaged over all test data, the rank correlation between M2's uncertainty and its absolute error is weak but positive (0.135), and it is negative in 2 of the 15 runs (1 run for M1). It depends strongly on the experiment type: on sine and steady-state files the 20\% most uncertain windows hold about half of the 10\% largest errors, close to what we saw in our earlier single-split validation, while on ramp and WEC-Sim files they hold 24--26\%, barely above random (20\%). Validation and test folds show the same pattern, so the weak signal on ocean-wave data is not caused by the choice of threshold; MC Dropout mainly reflects model uncertainty and does not flag noise-like spikes in the measured flow \cite{kendall2017uncertainties}.
+\textbf{Where does LABEEB's uncertainty work? (Table~\ref{tab:unc}).} Averaged over all test data, the rank correlation between M2's uncertainty and its absolute error is weak but positive (0.135), and it is negative in 2 of the 15 runs (1 run for M1). It depends strongly on the experiment type: on sine and steady-state files the 20\% most uncertain windows hold about half of the 10\% largest errors, close to what we saw in our earlier single-split validation, while on ramp and WEC-Sim files they hold 24--26\%, barely above random (20\%). Validation and test folds show the same pattern, so the weak signal on ocean-wave data is not caused by the choice of threshold; MC Dropout mainly reflects model uncertainty and does not flag noise-like spikes in the measured flow \cite{kendall2017uncertainties}.
 
 \begin{table}[t]
 \caption{Uncertainty quality on the test folds (mean $\pm$ s.d.\ over runs). Caught: share of the 10\% largest errors that are among the 20\% most uncertain windows (random: 20\%).}
@@ -88,7 +88,7 @@ WEC-Sim (2) & \pmv{0.05}{0.07} & \pmv{23\%}{6} & \pmv{0.04}{0.06} & \pmv{24\%}{7
 \end{tabular}
 \end{table}
 
-\textbf{Routing at the same rate (Table~\ref{tab:routing}, Fig.~\ref{fig:routing}).} For both cascades, uncertainty routing beats random routing on average and on most files (21--27 of 30, $p<0.001$ at every rate), and in 11--13 of the 15 runs it beats all 1000 random draws. The gain is real but small: about 0.002\,L/min, an order of magnitude below the spread between folds. A rule that costs nothing, sending the windows with the lowest feed pressure to the big model, is as good as uncertainty in the cheap cascade (0.150 vs 0.150 at 20\%) and only slightly weaker in LABEEB, although it wins on fewer files. Escalating more windows lowers the error only slowly, and even the best cascade at 30\% (0.148) stays above M0 alone (0.142). No cascade beats M0.
+\textbf{LABEEB versus always using M1 (Tables~\ref{tab:routing} and \ref{tab:hyp}).} This is the comparison LABEEB was designed for. With $\tau$ at the 80th percentile of the validation uncertainty, LABEEB reaches 0.164\,L/min, within 1.0\% of always using M1 (0.163) and better than M2 alone (0.168), while its measured mean latency is 55\% lower than M1's (1.60 vs 3.58\,ms). When exactly the same share of windows is escalated, LABEEB's uncertainty routing beats random routing on average and on most files (25 of 30 at 20\%, $p<0.001$; 21--27 of 30 over all rates and both cascades), and in 11--13 of the 15 runs it beats all 1000 random draws. The gain over random is real but small, about 0.002\,L/min, and a rule that costs nothing, sending the windows with the lowest feed pressure to the big model, does about as well (0.165 vs 0.164 at 20\%), although it wins on fewer files. The cheaper variant that ends in M0 is more accurate (0.150 at 20\%), but even escalating 30\% of windows (0.148--0.149) does not reach M0 alone (0.142).
 
 \begin{figure}[t]
 \centering
@@ -97,18 +97,42 @@ WEC-Sim (2) & \pmv{0.05}{0.07} & \pmv{23\%}{6} & \pmv{0.04}{0.06} & \pmv{24\%}{7
 \label{fig:routing}
 \end{figure}
 
+\begin{table}[t]
+\caption{LABEEB's hypotheses, re-tested with grouped 5-fold CV (test folds, 15 runs). Latency: measured mean on one CPU core; energy was not measured.}
+\label{tab:hyp}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llc@{}}
+\toprule
+\textbf{Hypothesis} & \textbf{Result} & \\
+\midrule
+H1: M1 RMSE $\le$ 10\% above M0 & +14.5\% & no \\
+H1: top 20\% uncertain hold $\ge$ 40\% of & 34\% (sine 47\%, & partly \\
+\quad the largest errors (M1) & \quad WEC 23\%) & \\
+H2: M2 $\ge$ 4$\times$ fewer parameters than M1 & 15.8$\times$ & yes \\
+H2: M2 RMSE within 10\% of M0 / M1 & +17.9\% / +3.0\% & partly \\
+H2: LABEEB RMSE within 5\% of M1 & +1.0\% & yes \\
+H2: M1 called for $\le$ 20\% of inputs & 21\% (3--45\%) & no \\
+H2: $\ge$ 30\% less time than always M1 & $-$55\% & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \textbf{Thresholds do not transfer.} With $\tau$ set at the 80th percentile of the validation fold, the uncertainty rule sends on average 21\% of test windows to the big model, as designed, but between 2.6\% and 44.8\% depending on the fold and seed. For feed pressure the spread is even larger (s.d.\ 32 points), because pressure ranges differ strongly between experiment files. The escalation rate and hence the cost of a cascade cannot be fixed in advance when the operating conditions change.
 
-\textbf{Latency.} Measured end to end on one core, LABEEB takes 1.60\,ms on average (median 1.05, p95 4.24, because some windows pay for both models), less than M1 (3.58) but more than M0 (0.94). The cheap cascade with uncertainty routing (1.56) is also slower than M0, because computing the uncertainty needs the 10 MC passes of M2. Only the cheap cascade with feed-pressure routing (0.46\,ms) is faster than M0, at a higher error (0.149 vs 0.142).
+\textbf{Latency.} Measured end to end on one core, LABEEB takes 1.60\,ms on average (median 1.05, p95 4.24, because some windows pay for both models): 55\% less than always using M1 (3.58), but more than M0 (0.94). The cheaper variant with uncertainty routing (1.56) is also slower than M0, because computing the uncertainty needs the 10 MC passes of M2; only the variant with feed-pressure routing (0.46\,ms) is faster than M0, at a higher error (0.149 vs 0.142).
 
 \section{Discussion}
 
-\textbf{When does uncertainty routing help?} When test conditions resemble the training conditions, as in the sine and steady-state experiments: there the uncertainty of the small model ranks its errors well, and routing improves the cascade on most files. \textbf{When does it fail?} On ocean-wave (WEC-Sim) and ramp data the uncertainty is almost unrelated to the error, so routing by uncertainty is close to random, and a threshold chosen on other files gives unpredictable escalation rates. This matches the known weakness of confidence-based deferral under distribution shift \cite{ovadia2019trust,jitkrittum2023cascade}. In this task, the big model is also only modestly better than the small one, which limits what any routing rule can gain.
+\textbf{What LABEEB achieves.} LABEEB does what it was designed to do relative to its own large model: it keeps M1's accuracy while paying for M1 on only about a fifth of the inputs, cutting the measured latency by 55\%, and its uncertainty chooses those inputs better than chance. It also gives every estimate an uncertainty value, which a plain M0 does not.
 
-\textbf{Practical advice.} For this soft sensor, the deterministic M0 is the best choice: it is the most accurate model and runs in under 1\,ms on a CPU core. If a still cheaper model is needed, M2 with dropout off (0.63\,ms) plus a simple feed-pressure rule is a reasonable cascade. MC-Dropout uncertainty is still useful as a warning flag under known conditions, but it should not be trusted alone on new wave conditions; calibrated intervals \cite{xu2023spci} or models of data noise \cite{kendall2017uncertainties} are natural next steps.
+\textbf{When does the uncertainty routing help, and when does it fail?} It helps when test conditions resemble the training conditions, as in the sine and steady-state experiments: there M2's uncertainty catches about half of the largest errors. It fails on ocean-wave (WEC-Sim) and ramp data, where the uncertainty is almost unrelated to the error, so routing is close to random and a threshold chosen on other files gives unpredictable escalation rates (3--45\%). This matches the known weakness of confidence-based deferral under distribution shift \cite{ovadia2019trust,jitkrittum2023cascade}.
 
-\textbf{Limitations.} All data come from one laboratory test bench with synthetic seawater, and only two files contain simulated ocean waves, so the WEC-Sim results rest on two files. Latency was measured on a cloud CPU core with PyTorch, not on a microcontroller, and we did not measure energy. The comparison of routing rules uses the escalation rate as a design parameter; other operating points may lead to other trade-offs.
+\textbf{Comparison with M0.} The deterministic M0 is still the most accurate model and runs in under 1\,ms, because the 10 MC passes that give LABEEB its uncertainty also cost accuracy and time. If only the flow estimate matters, M0 is the better choice; LABEEB is worth using when an uncertainty flag is wanted at a much lower cost than always running M1.
 
-\section{Conclusion}
+\textbf{Limitations.} All data come from one laboratory test bench with synthetic seawater, and only two files contain simulated ocean waves, so the WEC-Sim results rest on two files. Latency was measured on a cloud CPU core with PyTorch, not on a microcontroller, and energy was not measured. The escalation rate is a design choice; other operating points lead to other trade-offs.
 
-On a cross-validated wave-desalination benchmark, a plain LSTM soft sensor (M0) is more accurate and faster than every cascade we tried. Uncertainty-guided routing gives a small, consistent gain over random routing under familiar conditions, but its uncertainty signal fades on unseen ocean-wave data and its thresholds do not transfer, and a free physical rule does about as well. Future work will test the soft sensor on an operating plant, add calibrated prediction intervals, and measure latency and energy on low-power hardware.
+\section{Conclusion and Future Work}
+
+LABEEB, an adaptive Tiny Deep Learning soft sensor, keeps the accuracy of its larger model while cutting the measured inference time by 55\%, and its uncertainty routes inputs better than chance under familiar conditions. Under unseen ocean-wave conditions, however, the uncertainty signal fades and the threshold does not transfer, and the plain LSTM M0 remains more accurate and faster. Future work will calibrate the threshold on representative wave data, add calibrated prediction intervals \cite{xu2023spci} and models of data noise \cite{kendall2017uncertainties}, test LABEEB on an operating plant and on low-power hardware with energy measurements, and evaluate the resource- and energy-aware scheduling that is part of LABEEB's long-term design but was not studied here.

@@ -39,7 +39,7 @@ def fig_system(out):
     ax.set_xlim(0, 10); ax.set_ylim(-0.6, 6.4); ax.axis("off")
     for row, (title, small, big, rule) in enumerate([
             ("(a) LABEEB", "M2 (MC)\n10 passes", "call M1 (MC)\n10 passes", "$u > \\tau$ ?"),
-            ("(b) Cheap cascade", "M2, dropout\noff, 1 pass", "call M0\n1 pass", "score\n$> \\tau$ ?")]):
+            ("(b) Cheaper variant", "M2, dropout\noff, 1 pass", "call M0\n1 pass", "score\n$> \\tau$ ?")]):
         y = 3.5 - row * 3.4
         ax.text(0, y + 2.35, title, fontsize=8.5, fontweight="bold", va="center")
         box(ax, 0.0, y + 0.45, 1.7, 1.3, "window\n40 x 7", "#f2f2f2", "#9e9e9e")

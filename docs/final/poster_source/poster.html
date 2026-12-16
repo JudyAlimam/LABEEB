@@ -80,10 +80,10 @@ p, li { font-size: 21px; line-height: 1.38; }
 <!-- Introduction -->
 <div class="card" style="left:50px; top:428px; width:640px; height:600px;">
   <h2>Introduction</h2>
-  <p>Wave-powered desalination sees constantly changing feed pressure. A <b class="purple">soft sensor</b> <b>estimates the current permeate flow</b> from 7 other sensors, as a <b>backup and check for the flow meter</b>.</p>
+  <p>Off-grid desalination runs on <b>intermittent renewable energy</b>, so AI must be <b>accurate yet frugal</b>. LABEEB is a <b class="purple">soft sensor</b> that <b>estimates the current permeate flow</b> from 7 sensors (a backup and check for the flow meter), and an <b>adaptive system that calls a large model only when needed</b>.</p>
   <img src="img/fig1.png" style="width:88%; margin:8px 0 0 6%;">
   <div class="cap">Fig. 1 · Flow follows feed pressure; ocean-wave inputs are irregular</div>
-  <div class="callout" style="margin-top:14px"><b>Research question:</b> When does uncertainty-guided routing between a tiny and a larger model help, and when does it fail under new operating conditions?</div>
+  <div class="callout" style="margin-top:14px"><b>Research question:</b> Can an adaptive TinyDL system keep accurate flow estimates while reducing computational cost by choosing between small and large models, and when does this choice work or fail?</div>
 </div>
 
 <!-- Methodology -->
@@ -98,9 +98,9 @@ p, li { font-size: 21px; line-height: 1.38; }
   </div>
   <div class="label">MODELS COMPARED</div>
   <div class="models">
-    <div class="model" style="background:#2b3150"><b>M0 · Baseline LSTM</b><br>91k params, deterministic</div>
-    <div class="model" style="background:#0e6278"><b>M1 · MC Dropout</b><br>91k params, 10 passes</div>
-    <div class="model" style="background:#6d28d9"><b>M2 · Tiny</b><br>5.8k params, distilled</div>
+    <div class="model" style="background:#2b3150"><b>M0 · Baseline</b><br>91k params, deterministic</div>
+    <div class="model" style="background:#0e6278"><b>M1 · Reference</b><br>91k params + MC Dropout</div>
+    <div class="model" style="background:#6d28d9"><b>M2 · Ours</b><br>5.8k params, distilled</div>
   </div>
   <div class="flow">
     <div class="box" style="border-color:#9ca0ae"><b>Sensors</b><br>last 10 s</div><div class="ar">→</div>
@@ -108,14 +108,14 @@ p, li { font-size: 21px; line-height: 1.38; }
     <div class="box" style="border-color:#d97706"><b>u &gt; τ ?</b><br>unsure?</div><div class="ar">→</div>
     <div class="small" style="line-height:1.5"><span style="color:#16a34a;font-weight:600">no:</span> keep M2's estimate<br><span style="color:#1d4ed8;font-weight:600">yes:</span> call the big model</div>
   </div>
-  <div class="cap">Fig. 2 · LABEEB: M2 → M1. Cheap cascade: M2 (dropout off) → M0. Routing by uncertainty, low feed pressure, or random, at the same rate.</div>
+  <div class="cap">Fig. 2 · Adaptive inference: M2 answers first; M1 is called only if the uncertainty u &gt; τ. Checked against routing by low feed pressure and at random, at the same rate.</div>
   <p class="small" style="margin-top:12px">30 files · grouped 5-fold cross-validation by file (wave files in different folds) · 3 seeds = 15 runs · baselines: ridge regression, LightGBM · latency on 1 CPU core</p>
 </div>
 
 <!-- Results -->
 <div class="card" style="left:50px; top:1046px; width:924px; height:810px;">
   <h2>Results</h2>
-  <p><b class="purple">Main result:</b> the plain LSTM <b>M0 is the most accurate and fast</b>; no cascade beats it.</p>
+  <p><b class="purple">Main result:</b> LABEEB keeps <b>M1-level accuracy</b> (0.164 vs 0.163) with <b>55% lower CPU latency</b>. <span class="small">Honest check: the plain baseline M0 is still more accurate (0.142) and faster (0.94 ms).</span></p>
   <div style="display:grid; grid-template-columns: 1.15fr 1fr; gap:14px; margin-top:16px;">
     <div class="panel"><div class="ph">Test RMSE (L/min), 15 runs</div><div class="pb bars">
       <div class="row"><div class="lab"><span>M0 · Baseline</span><b class="teal">0.142</b></div><div class="track"><div class="fill" style="width:71%;background:#0e7490"></div></div></div>
@@ -125,19 +125,19 @@ p, li { font-size: 21px; line-height: 1.38; }
       <div class="row"><div class="lab"><span>LABEEB (M2 → M1)</span><b>0.164</b></div><div class="track"><div class="fill" style="width:82%;background:#6d28d9"></div></div></div>
       <div class="row"><div class="lab"><span>LightGBM</span><b>0.167</b></div><div class="track"><div class="fill" style="width:83.5%;background:#b6bccb"></div></div></div>
       <div class="row"><div class="lab"><span>M2 · MC Dropout</span><b>0.168</b></div><div class="track"><div class="fill" style="width:84%;background:#8b5cf6"></div></div></div>
-      <div class="small" style="margin-top:6px">lower is better</div>
+      
     </div></div>
     <div style="display:flex; flex-direction:column; gap:14px;">
-      <div class="panel"><div class="ph">Speed, 1 CPU core (mean)</div><div class="pb">
-        <div><span class="big">0.94</span> <span class="small">ms · M0</span></div>
-        <div class="small" style="margin-top:6px">LABEEB 1.60 ms · M1 3.58 ms · M2 off 0.63 ms</div></div></div>
+      <div class="panel"><div class="ph">LABEEB vs always M1 (1 CPU core)</div><div class="pb">
+        <div><span class="big">3.58 → 1.60</span> <span class="small">ms, −55%</span></div>
+        <div class="small" style="margin-top:6px">M0 0.94 ms · M2 alone 1.50 ms</div></div></div>
       <div class="panel"><div class="ph">Big errors caught by M2's uncertainty</div><div class="pb">
         <div><span class="big" style="color:#6d28d9">52%</span> <span class="small">sine data</span> &nbsp; <span class="big" style="color:#c0266d">24%</span> <span class="small">ocean waves</span></div>
         <div class="small" style="margin-top:6px">random choice: 20%</div></div></div>
     </div>
   </div>
   <div style="display:flex; gap:20px; align-items:center; margin-top:8px;">
-    <img src="img/fig_routing.png" style="width:345px;">
+    <img src="img/fig_routing.png" style="width:315px;">
     <div class="small" style="font-size:19px;line-height:1.38">Uncertainty routing beats random on <b>21–27 of 30 files</b> (p &lt; 0.001), but the gain is small (≈0.002 L/min), and a <b>free low-pressure rule</b> does about as well. On new data, a validation threshold sent <b>3–45%</b> of windows to the big model.</div>
   </div>
   <div class="cap">Fig. 3 · Test RMSE when 10–30% of windows go to the big model</div>
@@ -145,12 +145,12 @@ p, li { font-size: 21px; line-height: 1.38; }
 
 <!-- What we tested -->
 <div class="card" style="left:994px; top:1046px; width:640px; height:810px;">
-  <h2>Fair testing</h2>
+  <h2>Innovation</h2>
   <div class="grid2">
-    <div class="tile"><span class="ic" style="background:#6d28d9">1</span><b class="purple">Grouped 5-fold CV</b><br>every file tested once, 3 seeds</div>
-    <div class="tile"><span class="ic" style="background:#0e7490">2</span><b class="teal">Same-rate routing</b><br>uncertainty vs pressure vs random</div>
-    <div class="tile"><span class="ic" style="background:#c0266d">3</span><b class="pink">Paired tests</b><br>per file, 1000 random draws</div>
-    <div class="tile"><span class="ic" style="background:#2b3150">4</span><b>Measured latency</b><br>every method, one session</div>
+    <div class="tile"><span class="ic" style="background:#6d28d9">1</span><b class="purple">Uncertainty-aware routing</b><br>escalates only unsure inputs</div>
+    <div class="tile"><span class="ic" style="background:#0e7490">2</span><b class="teal">Beats random routing</b><br>on 21–27 of 30 files (p &lt; 0.001)</div>
+    <div class="tile"><span class="ic" style="background:#c0266d">3</span><b class="pink">Leakage-free CV</b><br>5 folds by file, 3 seeds, 15 runs</div>
+    <div class="tile"><span class="ic" style="background:#2b3150">4</span><b>Out-of-distribution test</b><br>unseen ocean-wave files</div>
   </div>
   <img src="img/fig_per_file.png" style="width:100%; margin-top:28px;">
   <div class="cap">Fig. 4 · Test RMSE of each of the 30 files: M0 is best on 23</div>
@@ -159,21 +159,21 @@ p, li { font-size: 21px; line-height: 1.38; }
 <!-- Conclusion -->
 <div class="card" style="left:50px; top:1874px; width:800px; height:440px;">
   <h2 style="margin-bottom:8px">Conclusion</h2>
-  <p><b class="purple">Main message:</b> uncertainty routing helps under known conditions, not under new ones.</p>
+  <p><b class="purple">Main message:</b> uncertainty-aware escalation keeps the large model's accuracy at 55% less latency, under familiar conditions.</p>
   <div class="grid2" style="margin-top:10px;">
-    <div class="tile"><span class="ic" style="background:#0e7490">✓</span><b class="teal">When it helps</b><br>sine &amp; steady data: half of big errors caught</div>
-    <div class="tile"><span class="ic" style="background:#c0266d">✗</span><b class="pink">When it fails</b><br>ocean waves: close to random</div>
-    <div class="tile"><span class="ic" style="background:#6d28d9">★</span><b class="purple">Best choice</b><br>M0: 0.142 L/min in 0.94 ms</div>
-    <div class="tile"><span class="ic" style="background:#2b3150">!</span><b>Limitation</b><br>one lab test bench; 2 ocean-wave files</div>
+    <div class="tile"><span class="ic" style="background:#0e7490">H1</span><b class="teal">Partly supported</b><br>big errors caught: 52% sine, 24% ocean waves</div>
+    <div class="tile"><span class="ic" style="background:#6d28d9">H2</span><b class="purple">Mostly supported</b><br>15.8× fewer params, −55% latency vs M1</div>
+    <div class="tile"><span class="ic" style="background:#0e7490">★</span><b class="teal">Key strength</b><br>M1-level accuracy, uncertainty flag for every estimate</div>
+    <div class="tile"><span class="ic" style="background:#c0266d">!</span><b class="pink">Limitation</b><br>M0 still better; τ does not transfer to new waves</div>
   </div>
-  <div class="take"><div class="k">CORE TAKEAWAY</div><b>Check where a model's uncertainty works before letting it decide; here a plain LSTM is the best soft sensor.</b></div>
+  <div class="take"><div class="k">CORE TAKEAWAY</div><b>Uncertainty lets a tiny model call a larger one only when needed, but the threshold must be re-checked under new wave conditions.</b></div>
 </div>
 
 <!-- Future work -->
 <div class="card" style="left:870px; top:1874px; width:764px; height:440px;">
   <h2>Future Work &amp; References</h2>
-  <div class="fw"><b>→ Calibrated prediction intervals</b><br>better warnings under new wave conditions</div>
-  <div class="fw"><b>→ Operating plant &amp; low-power hardware</b><br>real data; measure latency and energy on device</div>
+  <div class="fw"><b>→ Recalibrate τ with ocean-wave data</b><br>and add calibrated prediction intervals</div>
+  <div class="fw"><b>→ Low-power device &amp; energy-aware scheduler</b><br>measure energy on device; evaluate the scheduler</div>
   <div class="refs" style="margin-top:14px">
     <p style="font-weight:600;font-size:19px">Selected References</p>
     <p>[1] Gal &amp; Ghahramani (2016). Dropout as a Bayesian approximation. ICML.</p>
