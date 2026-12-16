@@ -14,7 +14,7 @@
 
 \textbf{M2.} One LSTM layer (32), dense (16), output, dropout 0.2 and the same 10 MC passes; 5{,}793 parameters (15.8$\times$ fewer). It is trained on $0.5\,\mathrm{MSE}(\hat y, y) + 0.5\,\mathrm{MSE}(\hat y, \bar y_{\mathrm{M1}})$, where $\bar y_{\mathrm{M1}}$ is the M1 of the same fold and seed \cite{hinton2015distilling}. \emph{M2 (dropout off)} is the same trained M2 run once with dropout off.
 
-\textbf{Training.} Adam (learning rate $10^{-3}$), batch 256, MSE, at most 30 epochs, early stopping after 5 epochs without improvement of the validation RMSE (MC mean for M1/M2). In our first single-split runs, each model also had to fit one batch of 64 windows (final loss $<$0.01) as a sanity check: M0, M1 and M2 passed for all three seeds, but M2 trained without the teacher (an ablation) failed narrowly for seed 42 (0.014) and passed for seeds 43 and 44.
+\textbf{Training.} Adam (learning rate $10^{-3}$), batch 256, MSE, at most 30 epochs, early stopping after 5 epochs without improvement of the validation RMSE (MC mean for M1/M2). In preliminary runs, each model also had to fit one batch of 64 windows (final loss $<$0.01) as a sanity check: M0, M1 and M2 passed for all three seeds, but M2 trained without the teacher (an ablation) failed narrowly for seed 42 (0.014) and passed for seeds 43 and 44.
 
 \textbf{Non-deep baselines.} Ridge regression on the full flattened window (280 inputs) and LightGBM \cite{ke2017lightgbm} on the same 280 inputs (2000 trees at most, learning rate 0.05, 63 leaves, early stopping on the validation fold).
 

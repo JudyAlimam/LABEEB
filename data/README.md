@@ -1,6 +1,6 @@
 # Data
 
-The dataset is **not** stored in this repository (course rule). Download it from NREL:
+The dataset is **not** stored in this repository (it is public and large). Download it from NREL:
 
 **Experimental Wave Desalination Data with Variable Feed and Pressure Input**
 https://mhkdr.openei.org/submissions/649 · License: CC BY 4.0

@@ -1,26 +1,9 @@
-"""Train and evaluate an LSTM model: M0 (Milestone 2), M1 = M0 + MC Dropout (Item 3, Step 1),
-or M2 = small student distilled from M1 (Item 3, Step 2).
+"""Shared training code for M0, M1 and M2 (used by cv_train.py).
 
-M2 (knowledge distillation, Hinton et al. 2015): the student learns from
-  loss = (1 - alpha) * MSE(student, true value) + alpha * MSE(student, M1 teacher's MC-mean prediction)
-with alpha = 0.5. The teacher is the trained M1 of the SAME seed (results/m1/seedXX/weights.pt).
-Ablation E4: the same student with alpha = 0 (no teacher), saved as results/m2_no_kd/.
-
-What it does, in order:
- 1. Load data, scale with training stats only, build 10 s windows.
- 2. Overfit-one-batch test: train a fresh model on 64 windows only; the loss must go near 0.
- 3. Train on the training files; check validation RMSE after every epoch; keep the best epoch
-    (early stopping, patience 5).
- 4. Save loss curves, validation RMSE/MAE (in L/min), parameters, model size, training time,
-    and CPU latency for one prediction.
- For M1 (dropout > 0) the prediction is the mean of T = 10 MC Dropout runs, so model selection
- (early stopping) uses that MC prediction, and we also save:
-   - uncertainty quality (H1): share of the 10% largest errors found in the 20% most uncertain
-     predictions (random choice would find about 20%), and the rank correlation of uncertainty vs error;
-   - ablation E1b: the same trained M1 with dropout OFF (1 pass) and with T = 1, 3, 5, 10, 20 MC runs.
- The TEST set is NOT used here (only with --eval-test, for the final results).
-
-Usage: python scripts/train.py --model m0 --seed 42 --data data/raw
+- M0: LSTM baseline (deterministic). M1: same LSTM + MC Dropout (10 passes as one batch).
+- M2: small LSTM distilled from M1 of the same fold and seed (Hinton et al. 2015):
+  loss = 0.5 * MSE(student, true value) + 0.5 * MSE(student, M1's MC-mean prediction).
+- Adam (lr 1e-3), batch 256, MSE, at most 30 epochs, early stopping on the validation RMSE (patience 5).
 """
 import argparse, io, json, os, sys, time
 import numpy as np

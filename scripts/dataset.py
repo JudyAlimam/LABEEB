@@ -1,6 +1,6 @@
 """Shared data code for all models (M0, M1, M2).
 
-- Reads the files listed in splits/splits.json
+- Reads the files listed in a split JSON (train / val / test file lists; cv_train.py writes one per fold)
 - Keeps the 7 input sensors (leaking / useless columns are dropped)
 - Scales inputs and target with mean/std from the TRAINING files only
 - Builds sliding windows: the last WINDOW readings -> permeate flow at the last reading
