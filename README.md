@@ -64,7 +64,7 @@ LABEEB/
 ├── video/LABEEB_Demo.mp4                     video demo (1.5 min)
 └── docs/
     ├── paper/                                IEEE paper: main.pdf + LaTeX source
-    └── final/                                Final_Poster.pdf, AI_Day_Poster.pdf + their HTML sources
+    └── final/                                Final_Poster.pdf, AI_Day_Poster.pdf
 ```
 
 ## How to run
