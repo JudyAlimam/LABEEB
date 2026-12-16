@@ -210,7 +210,7 @@ def main(a):
         "scaler": sc.to_dict(),
     }
     if use_mc:
-        # ablation E1b: is a change caused by training with dropout, or by the MC runs?
+        # same model with dropout off (1 pass) and with different numbers of MC passes
         model.to(device)
         single = evaluate(model, val_dl, sc, device)
         result["ablation_e1b"] = {"dropout_off_1_pass": {"rmse": single["rmse"], "mae": single["mae"]},

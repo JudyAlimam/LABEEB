@@ -1,10 +1,10 @@
-"""IMACS revision, items 4, 14, 16 - Train every model on every fold and save its predictions.
+"""Train every model on every fold and seed, and save its predictions.
 
 For test fold k and seed s (folds from splits/cv_folds.json):
-  M0  LSTM 128-32, no dropout                    (same settings as before)
+  M0  LSTM 128-32, no dropout
   M1  M0 + dropout 0.2, MC Dropout, 10 passes    (early stopping on the MC-mean validation RMSE)
   M2  LSTM 32 + dropout 0.2, distilled from the M1 of the SAME fold and seed (alpha = 0.5)
-  Linear regression on the full 10 s window (280 inputs) and LightGBM on the same 280 inputs
+  Ridge regression on the full 10 s window (280 inputs) and LightGBM on the same 280 inputs
   (trained once per fold, with the seed of the run, early stopping on the validation fold).
 Saved for the validation fold AND the test fold, one row per window (results/cv/fold{k}/seed{s}/preds.npz):
   true flow, file name, feed pressure at the last reading, M0, M1 (MC mean + std + single pass),

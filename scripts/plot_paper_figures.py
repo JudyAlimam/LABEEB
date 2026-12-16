@@ -1,6 +1,6 @@
-"""Figures for the IMACS paper, drawn at their printed size (IEEE column = 3.5 in) with large text.
+"""Figures for the paper, drawn at their printed size (IEEE column = 3.5 in) with large text.
 
-  fig_system.pdf     - the two cascades (LABEEB and the cheap cascade)
+  fig_system.pdf     - LABEEB and the cheaper variant
   fig_per_file.pdf   - test RMSE of every file (grouped 5-fold CV, mean of 3 seeds)
   fig_routing.pdf    - RMSE vs share of windows sent to the big model, for three routing rules
 
