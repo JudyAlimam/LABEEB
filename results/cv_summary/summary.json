@@ -1,0 +1,1105 @@
+{
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "n_runs": 15,
+  "test_windows_all_folds": 238871,
+  "files_tested": 30,
+  "models": [
+    {
+      "model": "M0",
+      "rmse": {
+        "mean": 0.14362440009911856,
+        "std": 0.002077303366114115
+      },
+      "mae": {
+        "mean": 0.08890689661105473,
+        "std": 0.0013923944037513355
+      },
+      "rmse_fold_runs": {
+        "mean": 0.14205528100331624,
+        "std": 0.01631242844524087
+      },
+      "rmse_nonoverlap": {
+        "mean": 0.13519363602002463,
+        "std": 0.0020641849345474426
+      },
+      "rmse_steady_state": {
+        "mean": 0.09146523475646973,
+        "std": 0.008178900552282257
+      },
+      "rmse_ramp": {
+        "mean": 0.13918907940387726,
+        "std": 0.0030355591295843803
+      },
+      "rmse_sine": {
+        "mean": 0.19635662933190665,
+        "std": 0.0017576746726933395
+      },
+      "rmse_wec_sim": {
+        "mean": 0.12330298870801926,
+        "std": 0.000896062304492001
+      },
+      "rmse_< 1 L/min": {
+        "mean": 0.1506410539150238,
+        "std": 0.013465067885774519
+      },
+      "rmse_1-4 L/min": {
+        "mean": 0.13641112546126047,
+        "std": 0.0013143402403305458
+      },
+      "rmse_>= 4 L/min": {
+        "mean": 0.1694064736366272,
+        "std": 0.004881015795233766
+      }
+    },
+    {
+      "model": "M1 (MC, 10)",
+      "rmse": {
+        "mean": 0.16498175263404846,
+        "std": 0.0017357539689999927
+      },
+      "mae": {
+        "mean": 0.11021603395541509,
+        "std": 0.0009290972281105011
+      },
+      "rmse_fold_runs": {
+        "mean": 0.1626743326584498,
+        "std": 0.019816528141905054
+      },
+      "rmse_nonoverlap": {
+        "mean": 0.15872151652971903,
+        "std": 0.0015914093055575725
+      },
+      "rmse_steady_state": {
+        "mean": 0.13345739245414734,
+        "std": 0.023088057136614513
+      },
+      "rmse_ramp": {
+        "mean": 0.15921478966871896,
+        "std": 0.00294346161865021
+      },
+      "rmse_sine": {
+        "mean": 0.22860952218373617,
+        "std": 0.0005053271715774602
+      },
+      "rmse_wec_sim": {
+        "mean": 0.13739050924777985,
+        "std": 0.0008345033069275037
+      },
+      "rmse_< 1 L/min": {
+        "mean": 0.2118476281563441,
+        "std": 0.014316362318935379
+      },
+      "rmse_1-4 L/min": {
+        "mean": 0.14863153298695883,
+        "std": 0.0006154733911579097
+      },
+      "rmse_>= 4 L/min": {
+        "mean": 0.20160954693953195,
+        "std": 0.004415419440131125
+      }
+    },
+    {
+      "model": "M1 dropout off",
+      "rmse": {
+        "mean": 0.14828096826871237,
+        "std": 0.0018193998452449853
+      },
+      "mae": {
+        "mean": 0.09438752382993698,
+        "std": 0.000991689022559048
+      },
+      "rmse_fold_runs": {
+        "mean": 0.14675094882647197,
+        "std": 0.01350175001004861
+      },
+      "rmse_nonoverlap": {
+        "mean": 0.140876238544782,
+        "std": 0.0014212772759671824
+      },
+      "rmse_steady_state": {
+        "mean": 0.10839837541182835,
+        "std": 0.026528685459919068
+      },
+      "rmse_ramp": {
+        "mean": 0.14136344691117605,
+        "std": 0.003173020592822223
+      },
+      "rmse_sine": {
+        "mean": 0.20709080000718436,
+        "std": 0.0004568299968194258
+      },
+      "rmse_wec_sim": {
+        "mean": 0.13211188713709512,
+        "std": 0.0013947499236431431
+      },
+      "rmse_< 1 L/min": {
+        "mean": 0.1531703621149063,
+        "std": 0.015932003230500834
+      },
+      "rmse_1-4 L/min": {
+        "mean": 0.138627956310908,
+        "std": 0.0004415271428907156
+      },
+      "rmse_>= 4 L/min": {
+        "mean": 0.1839313805103302,
+        "std": 0.005535128928165952
+      }
+    },
+    {
+      "model": "M2 (MC, 10)",
+      "rmse": {
+        "mean": 0.17045619587103525,
+        "std": 0.004256083553828292
+      },
+      "mae": {
+        "mean": 0.11500158905982971,
+        "std": 0.0013413227167236974
+      },
+      "rmse_fold_runs": {
+        "mean": 0.1675184299548467,
+        "std": 0.023584450208875656
+      },
+      "rmse_nonoverlap": {
+        "mean": 0.16397635142008463,
+        "std": 0.0039212517524343715
+      },
+      "rmse_steady_state": {
+        "mean": 0.13555646191040674,
+        "std": 0.010862699210451174
+      },
+      "rmse_ramp": {
+        "mean": 0.16538904110590616,
+        "std": 0.0059908407382930975
+      },
+      "rmse_sine": {
+        "mean": 0.2366229941447576,
+        "std": 0.0028954289009710107
+      },
+      "rmse_wec_sim": {
+        "mean": 0.1369608591000239,
+        "std": 0.0011904744282776071
+      },
+      "rmse_< 1 L/min": {
+        "mean": 0.24234900375207266,
+        "std": 0.026829708276258732
+      },
+      "rmse_1-4 L/min": {
+        "mean": 0.15076022843519846,
+        "std": 0.0010973583488245661
+      },
+      "rmse_>= 4 L/min": {
+        "mean": 0.20238889753818512,
+        "std": 0.002622773569588163
+      }
+    },
+    {
+      "model": "M2 dropout off",
+      "rmse": {
+        "mean": 0.15739343067010245,
+        "std": 0.0043041988692503865
+      },
+      "mae": {
+        "mean": 0.10331946363051732,
+        "std": 0.0014491461285037319
+      },
+      "rmse_fold_runs": {
+        "mean": 0.15472369690736135,
+        "std": 0.021052510262019708
+      },
+      "rmse_nonoverlap": {
+        "mean": 0.15116134782632193,
+        "std": 0.004529387278874077
+      },
+      "rmse_steady_state": {
+        "mean": 0.11253868540128072,
+        "std": 0.012783282478121669
+      },
+      "rmse_ramp": {
+        "mean": 0.1522343655427297,
+        "std": 0.0060915906103320245
+      },
+      "rmse_sine": {
+        "mean": 0.21852094928423563,
+        "std": 0.002622002931999894
+      },
+      "rmse_wec_sim": {
+        "mean": 0.13094830513000488,
+        "std": 0.0007701427418313639
+      },
+      "rmse_< 1 L/min": {
+        "mean": 0.20635526875654855,
+        "std": 0.03009935909069383
+      },
+      "rmse_1-4 L/min": {
+        "mean": 0.1419802357753118,
+        "std": 0.0010073062843275731
+      },
+      "rmse_>= 4 L/min": {
+        "mean": 0.1885159065326055,
+        "std": 0.0036658547633165233
+      }
+    },
+    {
+      "model": "Linear (10 s window)",
+      "rmse": {
+        "mean": 0.16228047523745978,
+        "std": 0.0
+      },
+      "mae": {
+        "mean": 0.09894694777046943,
+        "std": 0.0
+      },
+      "rmse_fold_runs": {
+        "mean": 0.16271162846009263,
+        "std": 0.010420032530198839
+      },
+      "rmse_nonoverlap": {
+        "mean": 0.15425261563883133,
+        "std": 0.0
+      },
+      "rmse_steady_state": {
+        "mean": 0.09638257160418127,
+        "std": 0.0
+      },
+      "rmse_ramp": {
+        "mean": 0.1375627139845944,
+        "std": 0.0
+      },
+      "rmse_sine": {
+        "mean": 0.2981887651865701,
+        "std": 0.0
+      },
+      "rmse_wec_sim": {
+        "mean": 0.13192655783728033,
+        "std": 0.0
+      },
+      "rmse_< 1 L/min": {
+        "mean": 0.2662997069622703,
+        "std": 0.0
+      },
+      "rmse_1-4 L/min": {
+        "mean": 0.1393715399396761,
+        "std": 0.0
+      },
+      "rmse_>= 4 L/min": {
+        "mean": 0.180421656776624,
+        "std": 0.0
+      }
+    },
+    {
+      "model": "LightGBM (10 s window)",
+      "rmse": {
+        "mean": 0.17336802294300113,
+        "std": 0.00041313744771823136
+      },
+      "mae": {
+        "mean": 0.10771370253692476,
+        "std": 0.00019082970302582427
+      },
+      "rmse_fold_runs": {
+        "mean": 0.1670838469662127,
+        "std": 0.04775456392148585
+      },
+      "rmse_nonoverlap": {
+        "mean": 0.16766536820615685,
+        "std": 0.0004774830233989524
+      },
+      "rmse_steady_state": {
+        "mean": 0.1939596206139614,
+        "std": 0.003495860731620007
+      },
+      "rmse_ramp": {
+        "mean": 0.1747423008061958,
+        "std": 0.0003157810537721217
+      },
+      "rmse_sine": {
+        "mean": 0.20767239344897023,
+        "std": 0.0008433960153232228
+      },
+      "rmse_wec_sim": {
+        "mean": 0.12998254287883418,
+        "std": 0.00028121527761058147
+      },
+      "rmse_< 1 L/min": {
+        "mean": 0.3338124814831534,
+        "std": 0.0013296285916253984
+      },
+      "rmse_1-4 L/min": {
+        "mean": 0.1419220391566003,
+        "std": 0.0003197278668908681
+      },
+      "rmse_>= 4 L/min": {
+        "mean": 0.1700873019687478,
+        "std": 0.00013357086495514772
+      }
+    }
+  ],
+  "flow_groups": {
+    "< 1 L/min": 22233,
+    "1-4 L/min": 178099,
+    ">= 4 L/min": 38539
+  },
+  "flow_groups_sum_equals_total": true,
+  "nonoverlap_windows": 5988,
+  "uncertainty": [
+    {
+      "part": "test",
+      "model": "M1",
+      "type": "all",
+      "spearman_mean": 0.126,
+      "spearman_std": 0.082,
+      "spearman_min": -0.128,
+      "spearman_max": 0.226,
+      "spearman_count": 15,
+      "caught_mean": 0.344,
+      "caught_std": 0.055,
+      "caught_min": 0.28,
+      "caught_max": 0.509,
+      "caught_count": 15
+    },
+    {
+      "part": "test",
+      "model": "M1",
+      "type": "ramp",
+      "spearman_mean": 0.076,
+      "spearman_std": 0.104,
+      "spearman_min": -0.193,
+      "spearman_max": 0.218,
+      "spearman_count": 12,
+      "caught_mean": 0.262,
+      "caught_std": 0.035,
+      "caught_min": 0.202,
+      "caught_max": 0.302,
+      "caught_count": 12
+    },
+    {
+      "part": "test",
+      "model": "M1",
+      "type": "sine",
+      "spearman_mean": 0.288,
+      "spearman_std": 0.05,
+      "spearman_min": 0.222,
+      "spearman_max": 0.388,
+      "spearman_count": 15,
+      "caught_mean": 0.471,
+      "caught_std": 0.04,
+      "caught_min": 0.377,
+      "caught_max": 0.538,
+      "caught_count": 15
+    },
+    {
+      "part": "test",
+      "model": "M1",
+      "type": "steady_state",
+      "spearman_mean": 0.212,
+      "spearman_std": 0.085,
+      "spearman_min": 0.121,
+      "spearman_max": 0.289,
+      "spearman_count": 3,
+      "caught_mean": 0.499,
+      "caught_std": 0.055,
+      "caught_min": 0.436,
+      "caught_max": 0.533,
+      "caught_count": 3
+    },
+    {
+      "part": "test",
+      "model": "M1",
+      "type": "wec_sim",
+      "spearman_mean": 0.046,
+      "spearman_std": 0.072,
+      "spearman_min": -0.01,
+      "spearman_max": 0.186,
+      "spearman_count": 6,
+      "caught_mean": 0.233,
+      "caught_std": 0.06,
+      "caught_min": 0.188,
+      "caught_max": 0.351,
+      "caught_count": 6
+    },
+    {
+      "part": "test",
+      "model": "M2",
+      "type": "all",
+      "spearman_mean": 0.135,
+      "spearman_std": 0.101,
+      "spearman_min": -0.078,
+      "spearman_max": 0.292,
+      "spearman_count": 15,
+      "caught_mean": 0.361,
+      "caught_std": 0.054,
+      "caught_min": 0.29,
+      "caught_max": 0.478,
+      "caught_count": 15
+    },
+    {
+      "part": "test",
+      "model": "M2",
+      "type": "ramp",
+      "spearman_mean": 0.076,
+      "spearman_std": 0.131,
+      "spearman_min": -0.141,
+      "spearman_max": 0.295,
+      "spearman_count": 12,
+      "caught_mean": 0.258,
+      "caught_std": 0.044,
+      "caught_min": 0.19,
+      "caught_max": 0.348,
+      "caught_count": 12
+    },
+    {
+      "part": "test",
+      "model": "M2",
+      "type": "sine",
+      "spearman_mean": 0.322,
+      "spearman_std": 0.045,
+      "spearman_min": 0.259,
+      "spearman_max": 0.386,
+      "spearman_count": 15,
+      "caught_mean": 0.515,
+      "caught_std": 0.032,
+      "caught_min": 0.469,
+      "caught_max": 0.567,
+      "caught_count": 15
+    },
+    {
+      "part": "test",
+      "model": "M2",
+      "type": "steady_state",
+      "spearman_mean": 0.309,
+      "spearman_std": 0.038,
+      "spearman_min": 0.266,
+      "spearman_max": 0.337,
+      "spearman_count": 3,
+      "caught_mean": 0.62,
+      "caught_std": 0.008,
+      "caught_min": 0.613,
+      "caught_max": 0.628,
+      "caught_count": 3
+    },
+    {
+      "part": "test",
+      "model": "M2",
+      "type": "wec_sim",
+      "spearman_mean": 0.035,
+      "spearman_std": 0.058,
+      "spearman_min": -0.031,
+      "spearman_max": 0.113,
+      "spearman_count": 6,
+      "caught_mean": 0.235,
+      "caught_std": 0.067,
+      "caught_min": 0.171,
+      "caught_max": 0.323,
+      "caught_count": 6
+    },
+    {
+      "part": "val",
+      "model": "M1",
+      "type": "all",
+      "spearman_mean": 0.159,
+      "spearman_std": 0.045,
+      "spearman_min": 0.084,
+      "spearman_max": 0.23,
+      "spearman_count": 15,
+      "caught_mean": 0.367,
+      "caught_std": 0.063,
+      "caught_min": 0.303,
+      "caught_max": 0.546,
+      "caught_count": 15
+    },
+    {
+      "part": "val",
+      "model": "M1",
+      "type": "ramp",
+      "spearman_mean": 0.118,
+      "spearman_std": 0.059,
+      "spearman_min": -0.011,
+      "spearman_max": 0.201,
+      "spearman_count": 12,
+      "caught_mean": 0.286,
+      "caught_std": 0.032,
+      "caught_min": 0.227,
+      "caught_max": 0.325,
+      "caught_count": 12
+    },
+    {
+      "part": "val",
+      "model": "M1",
+      "type": "sine",
+      "spearman_mean": 0.287,
+      "spearman_std": 0.039,
+      "spearman_min": 0.232,
+      "spearman_max": 0.395,
+      "spearman_count": 15,
+      "caught_mean": 0.487,
+      "caught_std": 0.057,
+      "caught_min": 0.383,
+      "caught_max": 0.567,
+      "caught_count": 15
+    },
+    {
+      "part": "val",
+      "model": "M1",
+      "type": "steady_state",
+      "spearman_mean": 0.399,
+      "spearman_std": 0.115,
+      "spearman_min": 0.281,
+      "spearman_max": 0.511,
+      "spearman_count": 3,
+      "caught_mean": 0.6,
+      "caught_std": 0.101,
+      "caught_min": 0.501,
+      "caught_max": 0.702,
+      "caught_count": 3
+    },
+    {
+      "part": "val",
+      "model": "M1",
+      "type": "wec_sim",
+      "spearman_mean": 0.058,
+      "spearman_std": 0.026,
+      "spearman_min": 0.012,
+      "spearman_max": 0.088,
+      "spearman_count": 6,
+      "caught_mean": 0.254,
+      "caught_std": 0.034,
+      "caught_min": 0.214,
+      "caught_max": 0.297,
+      "caught_count": 6
+    },
+    {
+      "part": "val",
+      "model": "M2",
+      "type": "all",
+      "spearman_mean": 0.16,
+      "spearman_std": 0.069,
+      "spearman_min": 0.065,
+      "spearman_max": 0.299,
+      "spearman_count": 15,
+      "caught_mean": 0.403,
+      "caught_std": 0.093,
+      "caught_min": 0.318,
+      "caught_max": 0.636,
+      "caught_count": 15
+    },
+    {
+      "part": "val",
+      "model": "M2",
+      "type": "ramp",
+      "spearman_mean": 0.087,
+      "spearman_std": 0.075,
+      "spearman_min": -0.041,
+      "spearman_max": 0.202,
+      "spearman_count": 12,
+      "caught_mean": 0.287,
+      "caught_std": 0.046,
+      "caught_min": 0.214,
+      "caught_max": 0.377,
+      "caught_count": 12
+    },
+    {
+      "part": "val",
+      "model": "M2",
+      "type": "sine",
+      "spearman_mean": 0.325,
+      "spearman_std": 0.054,
+      "spearman_min": 0.251,
+      "spearman_max": 0.439,
+      "spearman_count": 15,
+      "caught_mean": 0.523,
+      "caught_std": 0.066,
+      "caught_min": 0.424,
+      "caught_max": 0.61,
+      "caught_count": 15
+    },
+    {
+      "part": "val",
+      "model": "M2",
+      "type": "steady_state",
+      "spearman_mean": 0.546,
+      "spearman_std": 0.146,
+      "spearman_min": 0.385,
+      "spearman_max": 0.669,
+      "spearman_count": 3,
+      "caught_mean": 0.662,
+      "caught_std": 0.097,
+      "caught_min": 0.558,
+      "caught_max": 0.75,
+      "caught_count": 3
+    },
+    {
+      "part": "val",
+      "model": "M2",
+      "type": "wec_sim",
+      "spearman_mean": 0.048,
+      "spearman_std": 0.072,
+      "spearman_min": -0.029,
+      "spearman_max": 0.14,
+      "spearman_count": 6,
+      "caught_mean": 0.254,
+      "caught_std": 0.074,
+      "caught_min": 0.183,
+      "caught_max": 0.337,
+      "caught_count": 6
+    }
+  ],
+  "uncertainty_negative_spearman_runs": {
+    "M1": 1,
+    "M2": 2
+  },
+  "routing": [
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "mode": "matched 10%",
+      "rule": "feed pressure",
+      "rate_test_mean": 0.1,
+      "rate_test_std": 0.0,
+      "rmse_mean": 0.1512,
+      "rmse_std": 0.0212
+    },
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "mode": "matched 10%",
+      "rule": "random (mean of 1000)",
+      "rate_test_mean": 0.1,
+      "rate_test_std": 0.0,
+      "rmse_mean": 0.1535,
+      "rmse_std": 0.0204
+    },
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "mode": "matched 10%",
+      "rule": "uncertainty",
+      "rate_test_mean": 0.1,
+      "rate_test_std": 0.0,
+      "rmse_mean": 0.1513,
+      "rmse_std": 0.0208
+    },
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "mode": "matched 20%",
+      "rule": "feed pressure",
+      "rate_test_mean": 0.2,
+      "rate_test_std": 0.0,
+      "rmse_mean": 0.1496,
+      "rmse_std": 0.0201
+    },
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "mode": "matched 20%",
+      "rule": "random (mean of 1000)",
+      "rate_test_mean": 0.2,
+      "rate_test_std": 0.0,
+      "rmse_mean": 0.1523,
+      "rmse_std": 0.0197
+    },
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "mode": "matched 20%",
+      "rule": "uncertainty",
+      "rate_test_mean": 0.2,
+      "rate_test_std": 0.0,
+      "rmse_mean": 0.1501,
+      "rmse_std": 0.0198
+    },
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "mode": "matched 30%",
+      "rule": "feed pressure",
+      "rate_test_mean": 0.3,
+      "rate_test_std": 0.0,
+      "rmse_mean": 0.1481,
+      "rmse_std": 0.019
+    },
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "mode": "matched 30%",
+      "rule": "random (mean of 1000)",
+      "rate_test_mean": 0.3,
+      "rate_test_std": 0.0,
+      "rmse_mean": 0.1511,
+      "rmse_std": 0.0191
+    },
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "mode": "matched 30%",
+      "rule": "uncertainty",
+      "rate_test_mean": 0.3,
+      "rate_test_std": 0.0,
+      "rmse_mean": 0.1491,
+      "rmse_std": 0.0189
+    },
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "mode": "tau = val P70",
+      "rule": "feed pressure",
+      "rate_test_mean": 0.3086,
+      "rate_test_std": 0.3223,
+      "rmse_mean": 0.1492,
+      "rmse_std": 0.0179
+    },
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "mode": "tau = val P70",
+      "rule": "uncertainty",
+      "rate_test_mean": 0.2893,
+      "rate_test_std": 0.159,
+      "rmse_mean": 0.1489,
+      "rmse_std": 0.0173
+    },
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "mode": "tau = val P80",
+      "rule": "feed pressure",
+      "rate_test_mean": 0.298,
+      "rate_test_std": 0.319,
+      "rmse_mean": 0.1492,
+      "rmse_std": 0.018
+    },
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "mode": "tau = val P80",
+      "rule": "uncertainty",
+      "rate_test_mean": 0.2107,
+      "rate_test_std": 0.1329,
+      "rmse_mean": 0.1496,
+      "rmse_std": 0.0175
+    },
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "mode": "tau = val P90",
+      "rule": "feed pressure",
+      "rate_test_mean": 0.2853,
+      "rate_test_std": 0.3147,
+      "rmse_mean": 0.1493,
+      "rmse_std": 0.018
+    },
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "mode": "tau = val P90",
+      "rule": "uncertainty",
+      "rate_test_mean": 0.1303,
+      "rate_test_std": 0.0968,
+      "rmse_mean": 0.1507,
+      "rmse_std": 0.0182
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "mode": "matched 10%",
+      "rule": "feed pressure",
+      "rate_test_mean": 0.1,
+      "rate_test_std": 0.0,
+      "rmse_mean": 0.1655,
+      "rmse_std": 0.024
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "mode": "matched 10%",
+      "rule": "random (mean of 1000)",
+      "rate_test_mean": 0.1,
+      "rate_test_std": 0.0,
+      "rmse_mean": 0.167,
+      "rmse_std": 0.0232
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "mode": "matched 10%",
+      "rule": "uncertainty",
+      "rate_test_mean": 0.1,
+      "rate_test_std": 0.0,
+      "rmse_mean": 0.1648,
+      "rmse_std": 0.0226
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "mode": "matched 20%",
+      "rule": "feed pressure",
+      "rate_test_mean": 0.2,
+      "rate_test_std": 0.0,
+      "rmse_mean": 0.1648,
+      "rmse_std": 0.0231
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "mode": "matched 20%",
+      "rule": "random (mean of 1000)",
+      "rate_test_mean": 0.2,
+      "rate_test_std": 0.0,
+      "rmse_mean": 0.1666,
+      "rmse_std": 0.0228
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "mode": "matched 20%",
+      "rule": "uncertainty",
+      "rate_test_mean": 0.2,
+      "rate_test_std": 0.0,
+      "rmse_mean": 0.1643,
+      "rmse_std": 0.0216
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "mode": "matched 30%",
+      "rule": "feed pressure",
+      "rate_test_mean": 0.3,
+      "rate_test_std": 0.0,
+      "rmse_mean": 0.1639,
+      "rmse_std": 0.022
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "mode": "matched 30%",
+      "rule": "random (mean of 1000)",
+      "rate_test_mean": 0.3,
+      "rate_test_std": 0.0,
+      "rmse_mean": 0.1661,
+      "rmse_std": 0.0224
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "mode": "matched 30%",
+      "rule": "uncertainty",
+      "rate_test_mean": 0.3,
+      "rate_test_std": 0.0,
+      "rmse_mean": 0.164,
+      "rmse_std": 0.0209
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "mode": "tau = val P70",
+      "rule": "feed pressure",
+      "rate_test_mean": 0.3083,
+      "rate_test_std": 0.3221,
+      "rmse_mean": 0.1644,
+      "rmse_std": 0.0206
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "mode": "tau = val P70",
+      "rule": "uncertainty",
+      "rate_test_mean": 0.2893,
+      "rate_test_std": 0.159,
+      "rmse_mean": 0.1642,
+      "rmse_std": 0.0205
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "mode": "tau = val P80",
+      "rule": "feed pressure",
+      "rate_test_mean": 0.2992,
+      "rate_test_std": 0.3195,
+      "rmse_mean": 0.1645,
+      "rmse_std": 0.0208
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "mode": "tau = val P80",
+      "rule": "uncertainty",
+      "rate_test_mean": 0.2107,
+      "rate_test_std": 0.1329,
+      "rmse_mean": 0.1643,
+      "rmse_std": 0.0207
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "mode": "tau = val P90",
+      "rule": "feed pressure",
+      "rate_test_mean": 0.2863,
+      "rate_test_std": 0.3152,
+      "rmse_mean": 0.1645,
+      "rmse_std": 0.021
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "mode": "tau = val P90",
+      "rule": "uncertainty",
+      "rate_test_mean": 0.1303,
+      "rate_test_std": 0.0968,
+      "rmse_mean": 0.1644,
+      "rmse_std": 0.021
+    }
+  ],
+  "escalation_rate_test_vs_target": [
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "mode": "tau = val P70",
+      "mean": 0.289,
+      "std": 0.159,
+      "min": 0.041,
+      "max": 0.559
+    },
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "mode": "tau = val P80",
+      "mean": 0.211,
+      "std": 0.133,
+      "min": 0.026,
+      "max": 0.448
+    },
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "mode": "tau = val P90",
+      "mean": 0.13,
+      "std": 0.097,
+      "min": 0.017,
+      "max": 0.31
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "mode": "tau = val P70",
+      "mean": 0.289,
+      "std": 0.159,
+      "min": 0.041,
+      "max": 0.559
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "mode": "tau = val P80",
+      "mean": 0.211,
+      "std": 0.133,
+      "min": 0.026,
+      "max": 0.448
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "mode": "tau = val P90",
+      "mean": 0.13,
+      "std": 0.097,
+      "min": 0.017,
+      "max": 0.31
+    }
+  ],
+  "paired_test_by_file": [
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "rate": 0.1,
+      "rule": "feed pressure",
+      "files": 30,
+      "files_rule_better": 16,
+      "median_gain": 0.00011,
+      "mean_gain": 0.01013,
+      "wilcoxon_p": 0.08407
+    },
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "rate": 0.1,
+      "rule": "uncertainty",
+      "files": 30,
+      "files_rule_better": 21,
+      "median_gain": 0.00327,
+      "mean_gain": 0.01067,
+      "wilcoxon_p": 0.00051
+    },
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "rate": 0.2,
+      "rule": "feed pressure",
+      "files": 30,
+      "files_rule_better": 18,
+      "median_gain": 0.00105,
+      "mean_gain": 0.00898,
+      "wilcoxon_p": 0.06057
+    },
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "rate": 0.2,
+      "rule": "uncertainty",
+      "files": 30,
+      "files_rule_better": 22,
+      "median_gain": 0.00532,
+      "mean_gain": 0.01088,
+      "wilcoxon_p": 0.00028
+    },
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "rate": 0.3,
+      "rule": "feed pressure",
+      "files": 30,
+      "files_rule_better": 18,
+      "median_gain": 0.00188,
+      "mean_gain": 0.00771,
+      "wilcoxon_p": 0.03643
+    },
+    {
+      "cascade": "Cheap (M2 off -> M0)",
+      "rate": 0.3,
+      "rule": "uncertainty",
+      "files": 30,
+      "files_rule_better": 22,
+      "median_gain": 0.00576,
+      "mean_gain": 0.01015,
+      "wilcoxon_p": 0.00023
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "rate": 0.1,
+      "rule": "feed pressure",
+      "files": 30,
+      "files_rule_better": 24,
+      "median_gain": 0.00049,
+      "mean_gain": 0.00594,
+      "wilcoxon_p": 0.00186
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "rate": 0.1,
+      "rule": "uncertainty",
+      "files": 30,
+      "files_rule_better": 27,
+      "median_gain": 0.00287,
+      "mean_gain": 0.00646,
+      "wilcoxon_p": 0.0
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "rate": 0.2,
+      "rule": "feed pressure",
+      "files": 30,
+      "files_rule_better": 23,
+      "median_gain": 0.00083,
+      "mean_gain": 0.00554,
+      "wilcoxon_p": 0.00538
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "rate": 0.2,
+      "rule": "uncertainty",
+      "files": 30,
+      "files_rule_better": 25,
+      "median_gain": 0.00365,
+      "mean_gain": 0.00643,
+      "wilcoxon_p": 0.0
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "rate": 0.3,
+      "rule": "feed pressure",
+      "files": 30,
+      "files_rule_better": 23,
+      "median_gain": 0.00169,
+      "mean_gain": 0.00516,
+      "wilcoxon_p": 0.00348
+    },
+    {
+      "cascade": "LABEEB (M2 MC -> M1)",
+      "rate": 0.3,
+      "rule": "uncertainty",
+      "files": 30,
+      "files_rule_better": 23,
+      "median_gain": 0.00314,
+      "mean_gain": 0.00603,
+      "wilcoxon_p": 1e-05
+    }
+  ]
+}
