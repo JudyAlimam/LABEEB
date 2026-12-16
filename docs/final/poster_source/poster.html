@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@page { size: 1684px 2384px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1684px; height: 2384px; }
+body { font-family: "Fira Sans", "DejaVu Sans", sans-serif; color: #1d2333;
+  background: linear-gradient(160deg, #141a3a 0%, #0e1230 55%, #1a1240 100%); position: relative; overflow: hidden; }
+.purple { color: #6d28d9; } .teal { color: #0e7490; } .pink { color: #c0266d; }
+.header { position: absolute; left: 50px; top: 30px; width: 1584px; height: 115px; }
+.logo { position: absolute; left: 0; top: 0; width: 215px; height: 115px; background: #fff; border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+.logo img { height: 100px; }
+.course { position: absolute; left: 0; right: 0; top: 34px; text-align: center; color: #fff; }
+.course .l1 { color: #5eead4; letter-spacing: 4px; font-weight: 600; font-size: 21px; }
+.course .l2 { font-size: 19px; margin-top: 10px; color: #dfe3f3; }
+.badge { position: absolute; right: 0; top: 6px; width: 182px; height: 105px; border: 2px dashed #4b5180; border-radius: 10px; color: #fff; text-align: center; padding-top: 24px; background: #1b1f45; }
+.badge b { font-size: 25px; letter-spacing: 1px; } .badge div { font-size: 18px; margin-top: 4px; }
+.card { position: absolute; background: #fff; border-radius: 8px; padding: 28px 30px; }
+.card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7px; border-radius: 8px 8px 0 0; background: linear-gradient(90deg, #14b8a6, #7c3aed 55%, #db2777); }
+h2 { font-size: 36px; font-weight: 600; margin-bottom: 14px; }
+p, li { font-size: 21px; line-height: 1.38; }
+.title { left: 50px; top: 160px; width: 1584px; height: 250px; padding: 26px 40px; }
+.title::before { display: none; }
+.title .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: linear-gradient(#14b8a6, #7c3aed, #db2777); border-radius: 8px 0 0 8px; }
+.title h1 { font-size: 61px; line-height: 1.12; font-weight: 700; width: 1250px; }
+.title .auth { font-size: 27px; margin-top: 12px; }
+.title .sup { font-size: 21px; margin-top: 8px; color: #555b70; }
+.qr { position: absolute; top: 22px; text-align: center; font-size: 18px; font-weight: 600; }
+.qr img { width: 108px; height: 108px; border: 2px solid #ddd; padding: 3px; display: block; margin-bottom: 6px; }
+.callout { background: #1d2340; color: #fff; border-left: 8px solid #db2777; border-radius: 8px; padding: 14px 20px; font-size: 21px; line-height: 1.38; }
+.callout b { color: #5eead4; }
+.cap { font-size: 17px; color: #555b70; font-style: italic; margin-top: 8px; }
+.steps { display: flex; justify-content: space-between; margin: 6px 10px 22px; }
+.step { text-align: center; width: 150px; font-weight: 600; font-size: 20px; }
+.step .c { width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 30px; }
+.arrow { align-self: center; color: #8a90a8; font-size: 30px; margin-top: -30px; }
+.label { font-size: 18px; letter-spacing: 3px; font-weight: 600; color: #444a60; margin: 8px 0 10px; }
+.models { display: flex; gap: 10px; }
+.model { flex: 1; color: #fff; padding: 12px 16px; border-radius: 4px; font-size: 18px; line-height: 1.35; }
+.model b { font-size: 21px; }
+.flow { display: flex; align-items: center; gap: 10px; margin: 18px 0 6px; font-size: 18px; }
+.box { border: 3px solid; border-radius: 10px; padding: 9px 10px; text-align: center; line-height: 1.25; background: #fff; }
+.box b { font-size: 19px; }
+.ar { font-size: 26px; color: #1d2333; }
+.small { font-size: 18px; color: #3d4358; }
+.bars .row { margin: 3px 0; font-size: 18px; }
+.bars .row .lab { display: flex; justify-content: space-between; }
+.bars .track { height: 11px; background: #eef0f6; border-radius: 8px; margin-top: 4px; }
+.bars .fill { height: 11px; border-radius: 8px; }
+.panel { border: 1px solid #e3e5ee; border-radius: 4px; }
+.panel .ph { background: #1d2340; color: #fff; font-weight: 600; font-size: 20px; padding: 10px 14px; }
+.panel .pb { padding: 12px 14px; }
+.big { font-size: 46px; font-weight: 700; color: #0e7490; }
+.tile { border: 1px solid #e3e5ee; border-radius: 6px; padding: 8px 14px; font-size: 18px; line-height: 1.28; }
+.tile b { font-size: 21px; }
+.ic { display: inline-flex; width: 34px; height: 34px; border-radius: 8px; color: #fff; align-items: center; justify-content: center; font-weight: 700; margin-right: 10px; font-size: 19px; vertical-align: top; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.take { background: #1d2340; color: #fff; border-radius: 8px; padding: 12px 20px; margin-top: 12px; font-size: 20px; line-height: 1.35; }
+.take .k { color: #5eead4; letter-spacing: 3px; font-size: 17px; font-weight: 600; }
+.fw { border: 1px solid #e3e5ee; border-radius: 6px; padding: 12px 16px; margin-bottom: 12px; font-size: 19px; }
+.fw b { color: #6d28d9; font-size: 21px; }
+.refs p { font-size: 17px; line-height: 1.45; }
+.footer { position: absolute; left: 50px; right: 50px; bottom: 12px; color: #dfe3f3; font-size: 19px; display: flex; justify-content: space-between; border-top: 1px solid #2c335c; padding-top: 16px; }
+</style></head><body>
+
+<div class="header">
+  <div class="logo"><img src="img/logo.png"></div>
+  <div class="course"><div class="l1">CS 4085 · DEEP LEARNING · FINAL PROJECT</div><div class="l2">Effat College of Engineering · Effat University · Fall 2026</div></div>
+  <div class="badge"><b>LABEEB</b><div>لبيب</div></div>
+</div>
+
+<div class="card title"><div class="bar"></div>
+  <h1>LABEEB: <span class="purple">Adaptive Tiny Deep Learning for Smart Water Desalination</span></h1>
+  <div class="auth">Dana Al Mounayer (s23108503) · Jwdee Alamam (s23108505)</div>
+  <div class="sup">Supervised by <b class="purple">Dr Naila Marir</b> · Effat College of Engineering · Effat University</div>
+  <div class="qr" style="right:180px"><img src="img/qr_github.png">GitHub</div>
+  <div class="qr" style="right:40px"><img src="img/qr_video.png">Video demo</div>
+</div>
+
+<!-- Introduction -->
+<div class="card" style="left:50px; top:428px; width:640px; height:600px;">
+  <h2>Introduction</h2>
+  <p>Wave-powered desalination sees constantly changing feed pressure. A <b class="purple">soft sensor</b> <b>estimates the current permeate flow</b> from 7 other sensors, as a <b>backup and check for the flow meter</b>.</p>
+  <img src="img/fig1.png" style="width:88%; margin:8px 0 0 6%;">
+  <div class="cap">Fig. 1 · Flow follows feed pressure; ocean-wave inputs are irregular</div>
+  <div class="callout" style="margin-top:14px"><b>Research question:</b> When does uncertainty-guided routing between a tiny and a larger model help, and when does it fail under new operating conditions?</div>
+</div>
+
+<!-- Methodology -->
+<div class="card" style="left:710px; top:428px; width:924px; height:600px;">
+  <h2>Methodology</h2>
+  <div class="steps">
+    <div class="step"><div class="c" style="background:#0e7490">1</div>Data</div><div class="arrow">→</div>
+    <div class="step"><div class="c" style="background:#0e7490">2</div>Pre-process</div><div class="arrow">→</div>
+    <div class="step"><div class="c" style="background:#6d28d9">3</div>Train</div><div class="arrow">→</div>
+    <div class="step"><div class="c" style="background:#c0266d">4</div>Evaluate</div><div class="arrow">→</div>
+    <div class="step"><div class="c" style="background:#c0266d">5</div>Demo</div>
+  </div>
+  <div class="label">MODELS COMPARED</div>
+  <div class="models">
+    <div class="model" style="background:#2b3150"><b>M0 · Baseline LSTM</b><br>91k params, deterministic</div>
+    <div class="model" style="background:#0e6278"><b>M1 · MC Dropout</b><br>91k params, 10 passes</div>
+    <div class="model" style="background:#6d28d9"><b>M2 · Tiny</b><br>5.8k params, distilled</div>
+  </div>
+  <div class="flow">
+    <div class="box" style="border-color:#9ca0ae"><b>Sensors</b><br>last 10 s</div><div class="ar">→</div>
+    <div class="box" style="border-color:#6d28d9"><b>M2</b><br>+ uncertainty u</div><div class="ar">→</div>
+    <div class="box" style="border-color:#d97706"><b>u &gt; τ ?</b><br>unsure?</div><div class="ar">→</div>
+    <div class="small" style="line-height:1.5"><span style="color:#16a34a;font-weight:600">no:</span> keep M2's estimate<br><span style="color:#1d4ed8;font-weight:600">yes:</span> call the big model</div>
+  </div>
+  <div class="cap">Fig. 2 · LABEEB: M2 → M1. Cheap cascade: M2 (dropout off) → M0. Routing by uncertainty, low feed pressure, or random, at the same rate.</div>
+  <p class="small" style="margin-top:12px">30 files · grouped 5-fold cross-validation by file (wave files in different folds) · 3 seeds = 15 runs · baselines: ridge regression, LightGBM · latency on 1 CPU core</p>
+</div>
+
+<!-- Results -->
+<div class="card" style="left:50px; top:1046px; width:924px; height:810px;">
+  <h2>Results</h2>
+  <p><b class="purple">Main result:</b> the plain LSTM <b>M0 is the most accurate and fast</b>; no cascade beats it.</p>
+  <div style="display:grid; grid-template-columns: 1.15fr 1fr; gap:14px; margin-top:16px;">
+    <div class="panel"><div class="ph">Test RMSE (L/min), 15 runs</div><div class="pb bars">
+      <div class="row"><div class="lab"><span>M0 · Baseline</span><b class="teal">0.142</b></div><div class="track"><div class="fill" style="width:71%;background:#0e7490"></div></div></div>
+      <div class="row"><div class="lab"><span>M2 · dropout off</span><b>0.155</b></div><div class="track"><div class="fill" style="width:77.5%;background:#a78bfa"></div></div></div>
+      <div class="row"><div class="lab"><span>M1 · MC Dropout</span><b>0.163</b></div><div class="track"><div class="fill" style="width:81.5%;background:#5f6b8a"></div></div></div>
+      <div class="row"><div class="lab"><span>Ridge regression</span><b>0.163</b></div><div class="track"><div class="fill" style="width:81.5%;background:#b6bccb"></div></div></div>
+      <div class="row"><div class="lab"><span>LABEEB (M2 → M1)</span><b>0.164</b></div><div class="track"><div class="fill" style="width:82%;background:#6d28d9"></div></div></div>
+      <div class="row"><div class="lab"><span>LightGBM</span><b>0.167</b></div><div class="track"><div class="fill" style="width:83.5%;background:#b6bccb"></div></div></div>
+      <div class="row"><div class="lab"><span>M2 · MC Dropout</span><b>0.168</b></div><div class="track"><div class="fill" style="width:84%;background:#8b5cf6"></div></div></div>
+      <div class="small" style="margin-top:6px">lower is better</div>
+    </div></div>
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div class="panel"><div class="ph">Speed, 1 CPU core (mean)</div><div class="pb">
+        <div><span class="big">0.94</span> <span class="small">ms · M0</span></div>
+        <div class="small" style="margin-top:6px">LABEEB 1.60 ms · M1 3.58 ms · M2 off 0.63 ms</div></div></div>
+      <div class="panel"><div class="ph">Big errors caught by M2's uncertainty</div><div class="pb">
+        <div><span class="big" style="color:#6d28d9">52%</span> <span class="small">sine data</span> &nbsp; <span class="big" style="color:#c0266d">24%</span> <span class="small">ocean waves</span></div>
+        <div class="small" style="margin-top:6px">random choice: 20%</div></div></div>
+    </div>
+  </div>
+  <div style="display:flex; gap:20px; align-items:center; margin-top:8px;">
+    <img src="img/fig_routing.png" style="width:345px;">
+    <div class="small" style="font-size:19px;line-height:1.38">Uncertainty routing beats random on <b>21–27 of 30 files</b> (p &lt; 0.001), but the gain is small (≈0.002 L/min), and a <b>free low-pressure rule</b> does about as well. On new data, a validation threshold sent <b>3–45%</b> of windows to the big model.</div>
+  </div>
+  <div class="cap">Fig. 3 · Test RMSE when 10–30% of windows go to the big model</div>
+</div>
+
+<!-- What we tested -->
+<div class="card" style="left:994px; top:1046px; width:640px; height:810px;">
+  <h2>Fair testing</h2>
+  <div class="grid2">
+    <div class="tile"><span class="ic" style="background:#6d28d9">1</span><b class="purple">Grouped 5-fold CV</b><br>every file tested once, 3 seeds</div>
+    <div class="tile"><span class="ic" style="background:#0e7490">2</span><b class="teal">Same-rate routing</b><br>uncertainty vs pressure vs random</div>
+    <div class="tile"><span class="ic" style="background:#c0266d">3</span><b class="pink">Paired tests</b><br>per file, 1000 random draws</div>
+    <div class="tile"><span class="ic" style="background:#2b3150">4</span><b>Measured latency</b><br>every method, one session</div>
+  </div>
+  <img src="img/fig_per_file.png" style="width:100%; margin-top:28px;">
+  <div class="cap">Fig. 4 · Test RMSE of each of the 30 files: M0 is best on 23</div>
+</div>
+
+<!-- Conclusion -->
+<div class="card" style="left:50px; top:1874px; width:800px; height:440px;">
+  <h2 style="margin-bottom:8px">Conclusion</h2>
+  <p><b class="purple">Main message:</b> uncertainty routing helps under known conditions, not under new ones.</p>
+  <div class="grid2" style="margin-top:10px;">
+    <div class="tile"><span class="ic" style="background:#0e7490">✓</span><b class="teal">When it helps</b><br>sine &amp; steady data: half of big errors caught</div>
+    <div class="tile"><span class="ic" style="background:#c0266d">✗</span><b class="pink">When it fails</b><br>ocean waves: close to random</div>
+    <div class="tile"><span class="ic" style="background:#6d28d9">★</span><b class="purple">Best choice</b><br>M0: 0.142 L/min in 0.94 ms</div>
+    <div class="tile"><span class="ic" style="background:#2b3150">!</span><b>Limitation</b><br>one lab test bench; 2 ocean-wave files</div>
+  </div>
+  <div class="take"><div class="k">CORE TAKEAWAY</div><b>Check where a model's uncertainty works before letting it decide; here a plain LSTM is the best soft sensor.</b></div>
+</div>
+
+<!-- Future work -->
+<div class="card" style="left:870px; top:1874px; width:764px; height:440px;">
+  <h2>Future Work &amp; References</h2>
+  <div class="fw"><b>→ Calibrated prediction intervals</b><br>better warnings under new wave conditions</div>
+  <div class="fw"><b>→ Operating plant &amp; low-power hardware</b><br>real data; measure latency and energy on device</div>
+  <div class="refs" style="margin-top:14px">
+    <p style="font-weight:600;font-size:19px">Selected References</p>
+    <p>[1] Gal &amp; Ghahramani (2016). Dropout as a Bayesian approximation. ICML.</p>
+    <p>[2] Jitkrittum et al. (2023). When does confidence-based cascade deferral suffice? NeurIPS.</p>
+    <p>[3] Sitterley et al. (2025). Experimental wave desalination data. NREL MHKDR.</p>
+  </div>
+</div>
+
+<div class="footer"><span>CS 4085 Deep Learning · Final Project Poster · LABEEB</span><span>Supervised by <b>Dr Naila Marir</b> · Effat College of Engineering</span></div>
+</body></html>
