@@ -1,4 +1,4 @@
-"""IMACS revision, item 10 - One latency measure for every model, in ONE session on ONE CPU.
+"""Latency of every method, measured the same way in ONE session on ONE CPU core.
 
 Uses the models trained on CV fold 0, seed 42 (cv_train.py --save-weights). Every method gets the
 same treatment: batch size 1, one CPU thread, 30 warm-up windows, then N real test windows processed

@@ -1,4 +1,4 @@
-"""IMACS revision, item 14 - Grouped 5-fold cross-validation BY FILE.
+"""Grouped 5-fold cross-validation BY FILE.
 
 Rules
 - Every file is in exactly one fold (no window ever appears in two folds).

@@ -1,15 +1,12 @@
-"""IMACS revision - All results of the 5-fold grouped cross-validation, from results/cv/*/preds.npz.
+"""All results of the 5-fold grouped cross-validation, computed from results/cv/*/preds.npz.
 
-Items covered
-  (4)  M2 with dropout off reported next to every model
-  (5)  Spearman correlation between uncertainty and absolute error, per fold, seed and file type
-  (7)  escalation rate on the TEST fold when tau is set as a percentile of the VALIDATION fold
-  (9)  flow groups that include zero flow: < 1, 1-4, >= 4 L/min (the first group has no lower bound)
-  (11) error per test file, and results on non-overlapping windows (one window every 40 readings)
-  (12) share of the largest errors caught, separately for each file type
-  (15) cheaper cascade (M2 dropout off -> M0) and three routing rules: uncertainty, feed pressure, random
-  (16) linear regression on the full window and LightGBM
-  (17) LABEEB vs random routing: 1000 random draws at the same rate, and a paired Wilcoxon test by file
+- Error of every model (incl. M2 with dropout off, ridge and LightGBM): overall, per test file, per file type,
+  per flow group (< 1, 1-4, >= 4 L/min) and on non-overlapping windows (one window every 40 readings)
+- Uncertainty quality: Spearman correlation with the absolute error, and the share of the largest errors caught,
+  per file type
+- Routing for LABEEB (M2 -> M1) and the cheaper variant (M2 dropout off -> M0) by uncertainty, feed pressure
+  and random: threshold set on the validation fold, and the same escalation rate for every rule
+  (1000 random draws, paired Wilcoxon test by file)
 Every test file is in exactly one test fold, so "all test folds" covers the whole dataset once per seed.
 Results are reported as mean +/- std over the 3 seeds (and over the 15 fold x seed runs where stated).
 
@@ -140,7 +137,7 @@ def main(a):
         pf.append(row)
     pd.DataFrame(pf).round(4).to_csv(os.path.join(a.out, "per_file_rmse.csv"), index=False)
 
-    # ---------------------------------------------------------------- uncertainty quality (items 5, 12)
+    # ---------------------------------------------------------------- uncertainty quality
     unc = []
     for r in runs:
         for part in ["val", "test"]:
@@ -159,7 +156,7 @@ def main(a):
     S["uncertainty_negative_spearman_runs"] = (U[(U.part == "test") & (U.type == "all")]
                                                .groupby("model")["spearman"].apply(lambda v: int((v < 0).sum())).to_dict())
 
-    # ---------------------------------------------------------------- routing (items 7, 15, 17)
+    # ---------------------------------------------------------------- routing
     route_rows, paired_rows, random_rows = [], [], []
     for cname, (base, helper, ukey) in CASCADES.items():
         for r in runs:
