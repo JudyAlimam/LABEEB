@@ -8,7 +8,7 @@ CS4085 Deep Learning · Effat University · Fall 2026 · Supervisor: Dr. Naila M
 Team: Dana Al Mounayer, Jwdee Alamam
 
 **Paper (IEEE format):** [docs/paper/main.pdf](docs/paper/main.pdf) · **Poster:** [docs/final/Final_Poster.pdf](docs/final/Final_Poster.pdf) ·
-**Video demo (1.5 min):** [Google Drive](https://drive.google.com/file/d/14Kmmq1lRtkXpZm8enIC4NkdDJgfezRdd/view) (also in [video/LABEEB_Demo.mp4](video/LABEEB_Demo.mp4))
+**Video demo (1.5 min):** [video/LABEEB_Demo.mp4](video/LABEEB_Demo.mp4)
 
 ## Overview
 
