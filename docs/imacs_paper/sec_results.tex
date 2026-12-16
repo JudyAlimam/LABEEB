@@ -1,0 +1,114 @@
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_system.pdf}
+\caption{The two cascades. (a) LABEEB: M2 with MC Dropout answers and calls M1 when its uncertainty $u$ is above $\tau$. (b) Cheap cascade: M2 with dropout off answers and calls M0 when a routing score is above $\tau$.}
+\label{fig:system}
+\end{figure}
+
+\section{Results}
+
+All 30 files are tested once per seed (238{,}871 test windows in total: 22{,}233 below 1\,L/min, 178{,}099 between 1 and 4\,L/min and 38{,}539 above 4\,L/min, which add up to the total). Error rates are therefore averages over very different files, and the spread over the 15 runs mostly reflects which files are in the test fold.
+
+\begin{table}[t]
+\caption{Test results of single models (grouped 5-fold CV, 3 seeds). RMSE: mean $\pm$ s.d.\ over the 15 fold runs. Non-overlapping, sine and WEC-Sim: RMSE over all test windows of that kind, mean of the 3 seeds. Latency: one CPU core, batch 1, 1000 test windows.}
+\label{tab:models}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{1.9pt}
+\begin{tabular}{@{}lccccrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{\textbf{RMSE (L/min)}} & \multicolumn{3}{c}{\textbf{Latency (ms)}} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-8}
+\textbf{Model} & \textbf{All} & \textbf{Non-ovl.} & \textbf{Sine} & \textbf{WEC} & \textbf{Mean} & \textbf{Med.} & \textbf{p95} \\
+\midrule
+M0 (91k) & \textbf{\pmv{0.142}{0.016}} & \textbf{0.135} & \textbf{0.196} & \textbf{0.123} & 0.94 & 0.91 & 1.20 \\
+M1, MC10 (91k) & \pmv{0.163}{0.020} & 0.159 & 0.229 & 0.137 & 3.58 & 3.13 & 4.75 \\
+M1, dropout off & \pmv{0.147}{0.014} & 0.141 & 0.207 & 0.132 & -- & -- & -- \\
+M2, MC10 (5.8k) & \pmv{0.168}{0.024} & 0.164 & 0.237 & 0.137 & 1.50 & 1.45 & 1.74 \\
+M2, dropout off & \pmv{0.155}{0.021} & 0.151 & 0.219 & 0.131 & 0.63 & 0.61 & 0.78 \\
+\midrule
+Ridge (10\,s) & \pmv{0.163}{0.010} & 0.154 & 0.298 & 0.132 & 0.02 & 0.02 & 0.04 \\
+LightGBM (10\,s) & \pmv{0.167}{0.048} & 0.168 & 0.208 & 0.130 & 0.08 & 0.08 & 0.11 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Single models (Table~\ref{tab:models}, Fig.~\ref{fig:perfile}).} M0 has the lowest error overall, on non-overlapping windows, on sine and on WEC-Sim data, and on 23 of the 30 files (LightGBM wins 4, ridge 2, M2 with dropout off 1). Running the MC passes costs accuracy: the same trained M1 and M2 are more accurate with dropout off (0.147 and 0.155) than as the mean of 10 MC passes (0.163 and 0.168), so the 10 passes only buy an uncertainty estimate. The two non-deep baselines are 10--40 times faster but less accurate; ridge regression fails on the low-pressure sine files (0.298 on sine), and LightGBM is the least stable model across folds (s.d.\ 0.048; 0.194 on the steady-state file). Below 1\,L/min, M0 reaches 0.151 while M2 (MC) reaches 0.242.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_per_file.pdf}
+\caption{Test RMSE of each of the 30 files (each file is tested in exactly one fold; mean of 3 seeds). S: steady state.}
+\label{fig:perfile}
+\end{figure}
+
+\textbf{Does the uncertainty point at the errors? (Table~\ref{tab:unc}).} Averaged over all test data, the rank correlation between M2's uncertainty and its absolute error is weak but positive (0.135), and it is negative in 2 of the 15 runs (1 run for M1). It depends strongly on the experiment type: on sine and steady-state files the 20\% most uncertain windows hold about half of the 10\% largest errors, close to what we saw in our earlier single-split validation, while on ramp and WEC-Sim files they hold 24--26\%, barely above random (20\%). Validation and test folds show the same pattern, so the weak signal on ocean-wave data is not caused by the choice of threshold; MC Dropout mainly reflects model uncertainty and does not flag noise-like spikes in the measured flow \cite{kendall2017uncertainties}.
+
+\begin{table}[t]
+\caption{Uncertainty quality on the test folds (mean $\pm$ s.d.\ over runs). Caught: share of the 10\% largest errors that are among the 20\% most uncertain windows (random: 20\%).}
+\label{tab:unc}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{M1 (MC 10)}} & \multicolumn{2}{c}{\textbf{M2 (MC 10)}} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\textbf{Test files} & \textbf{Spearman} & \textbf{Caught} & \textbf{Spearman} & \textbf{Caught} \\
+\midrule
+All & \pmv{0.13}{0.08} & \pmv{34\%}{6} & \pmv{0.14}{0.10} & \pmv{36\%}{5} \\
+Sine (23 files) & \pmv{0.29}{0.05} & \pmv{47\%}{4} & \pmv{0.32}{0.05} & \pmv{52\%}{3} \\
+Steady state (1) & \pmv{0.21}{0.09} & \pmv{50\%}{6} & \pmv{0.31}{0.04} & \pmv{62\%}{1} \\
+Ramp (4) & \pmv{0.08}{0.10} & \pmv{26\%}{4} & \pmv{0.08}{0.13} & \pmv{26\%}{4} \\
+WEC-Sim (2) & \pmv{0.05}{0.07} & \pmv{23\%}{6} & \pmv{0.04}{0.06} & \pmv{24\%}{7} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Cascades on the test folds (RMSE, mean $\pm$ s.d.\ over 15 runs). Matched: exactly 10/20/30\% of test windows go to the big model. Random: mean of 1000 draws. Files: test files (of 30) where the rule beats random; $p$: paired Wilcoxon test.}
+\label{tab:routing}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Cascade} & \textbf{Rule} & \textbf{10\%} & \textbf{20\%} & \textbf{30\%} & \textbf{Files / $p$ (20\%)} \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{LABEEB\\M2$\to$M1}} & uncertainty & 0.165 & 0.164 & 0.164 & 25 / $<$0.001 \\
+ & feed pressure & 0.166 & 0.165 & 0.164 & 23 / 0.005 \\
+ & random & 0.167 & 0.167 & 0.166 & -- \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{Cheap\\M2off$\to$M0}} & uncertainty & 0.151 & 0.150 & 0.149 & 22 / $<$0.001 \\
+ & feed pressure & 0.151 & 0.150 & 0.148 & 18 / 0.06 \\
+ & random & 0.154 & 0.152 & 0.151 & -- \\
+\midrule
+\multicolumn{6}{@{}p{0.95\columnwidth}@{}}{\scriptsize Reference: M0 \pmv{0.142}{0.016}; M2 (MC) 0.168; M2 off 0.155. S.d.\ of every cascade entry: 0.019--0.024.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Routing at the same rate (Table~\ref{tab:routing}, Fig.~\ref{fig:routing}).} For both cascades, uncertainty routing beats random routing on average and on most files (21--27 of 30, $p<0.001$ at every rate), and in 11--13 of the 15 runs it beats all 1000 random draws. The gain is real but small: about 0.002\,L/min, an order of magnitude below the spread between folds. A rule that costs nothing, sending the windows with the lowest feed pressure to the big model, is as good as uncertainty in the cheap cascade (0.150 vs 0.150 at 20\%) and only slightly weaker in LABEEB, although it wins on fewer files. Escalating more windows lowers the error only slowly, and even the best cascade at 30\% (0.148) stays above M0 alone (0.142). No cascade beats M0.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_routing.pdf}
+\caption{Test RMSE when exactly 10, 20 or 30\% of windows go to the big model, for three routing rules (mean over 15 runs; 0\% is the small model alone). Dashed: M0 alone. The spread between folds (s.d.\ about 0.02) is larger than the gaps between rules, so the rules are compared file by file in Table~\ref{tab:routing}.}
+\label{fig:routing}
+\end{figure}
+
+\textbf{Thresholds do not transfer.} With $\tau$ set at the 80th percentile of the validation fold, the uncertainty rule sends on average 21\% of test windows to the big model, as designed, but between 2.6\% and 44.8\% depending on the fold and seed. For feed pressure the spread is even larger (s.d.\ 32 points), because pressure ranges differ strongly between experiment files. The escalation rate and hence the cost of a cascade cannot be fixed in advance when the operating conditions change.
+
+\textbf{Latency.} Measured end to end on one core, LABEEB takes 1.60\,ms on average (median 1.05, p95 4.24, because some windows pay for both models), less than M1 (3.58) but more than M0 (0.94). The cheap cascade with uncertainty routing (1.56) is also slower than M0, because computing the uncertainty needs the 10 MC passes of M2. Only the cheap cascade with feed-pressure routing (0.46\,ms) is faster than M0, at a higher error (0.149 vs 0.142).
+
+\section{Discussion}
+
+\textbf{When does uncertainty routing help?} When test conditions resemble the training conditions, as in the sine and steady-state experiments: there the uncertainty of the small model ranks its errors well, and routing improves the cascade on most files. \textbf{When does it fail?} On ocean-wave (WEC-Sim) and ramp data the uncertainty is almost unrelated to the error, so routing by uncertainty is close to random, and a threshold chosen on other files gives unpredictable escalation rates. This matches the known weakness of confidence-based deferral under distribution shift \cite{ovadia2019trust,jitkrittum2023cascade}. In this task, the big model is also only modestly better than the small one, which limits what any routing rule can gain.
+
+\textbf{Practical advice.} For this soft sensor, the deterministic M0 is the best choice: it is the most accurate model and runs in under 1\,ms on a CPU core. If a still cheaper model is needed, M2 with dropout off (0.63\,ms) plus a simple feed-pressure rule is a reasonable cascade. MC-Dropout uncertainty is still useful as a warning flag under known conditions, but it should not be trusted alone on new wave conditions; calibrated intervals \cite{xu2023spci} or models of data noise \cite{kendall2017uncertainties} are natural next steps.
+
+\textbf{Limitations.} All data come from one laboratory test bench with synthetic seawater, and only two files contain simulated ocean waves, so the WEC-Sim results rest on two files. Latency was measured on a cloud CPU core with PyTorch, not on a microcontroller, and we did not measure energy. The comparison of routing rules uses the escalation rate as a design parameter; other operating points may lead to other trade-offs.
+
+\section{Conclusion}
+
+On a cross-validated wave-desalination benchmark, a plain LSTM soft sensor (M0) is more accurate and faster than every cascade we tried. Uncertainty-guided routing gives a small, consistent gain over random routing under familiar conditions, but its uncertainty signal fades on unseen ocean-wave data and its thresholds do not transfer, and a free physical rule does about as well. Future work will test the soft sensor on an operating plant, add calibrated prediction intervals, and measure latency and energy on low-power hardware.

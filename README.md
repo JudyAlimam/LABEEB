@@ -172,6 +172,24 @@ NREL, *Experimental Wave Desalination Data with Variable Feed and Pressure Input
 - Cost: parameters, size (MB), MACs (ptflops), CPU latency (batch 1, 1 thread, median and IQR of 300 runs), peak memory
 - LABEEB: share of inputs sent to M1, accuracy, measured end-to-end latency
 
+## IMACS 2027 revision: grouped 5-fold cross-validation
+
+After instructor feedback, every model was re-evaluated with grouped 5-fold cross-validation over all 30 files
+(the two WEC-Sim files in different folds, 3 seeds per fold), with new baselines, a cheaper cascade and fair routing tests.
+Run it with `notebooks/08_imacs_cross_validation.ipynb` (scripts `cv_folds.py`, `cv_train.py`, `latency_all.py`, `cv_analyze.py`).
+Results: `results/cv_summary/`. Paper (IEEE format): `docs/imacs_paper/main.pdf`.
+
+| Model (test, 15 fold runs) | RMSE (L/min) | Mean latency, 1 CPU core |
+|---|---|---|
+| M0 (deterministic LSTM) | **0.142 ± 0.016** | 0.94 ms |
+| M2, dropout off | 0.155 ± 0.021 | 0.63 ms |
+| Ridge / LightGBM (10 s window) | 0.163 / 0.167 | 0.02 / 0.08 ms |
+| LABEEB (M2 MC -> M1, ~20% escalated) | 0.164 ± 0.021 | 1.60 ms |
+
+Main finding: M0 is the most accurate and fast; no cascade beats it. Uncertainty routing beats random routing on most
+files, but the gain is small, a free feed-pressure rule does about as well, and the uncertainty barely ranks errors on
+ocean-wave (WEC-Sim) data. The older single-split results below are kept for the course record.
+
 ## Preliminary results (Item 3, validation set, 3 seeds)
 
 All costs measured on one CPU (Intel Xeon @ 2.00 GHz, Colab) in one session. These Item 3 results use the validation set only; the test-set results are in the next section.

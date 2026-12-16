@@ -1,0 +1,7 @@
+\begin{abstract}
+Wave-powered reverse-osmosis plants see constantly changing feed pressure, and small off-grid units need cheap monitoring. We build an LSTM soft sensor that estimates the current permeate flow from seven process sensors, as a backup and plausibility check for the flow meter, and ask when an uncertainty-guided cascade (a 5.8k-parameter model that calls a 91k-parameter model when its Monte Carlo Dropout uncertainty is high) is worth using. With grouped 5-fold cross-validation over all 30 files of an NREL wave-desalination dataset (3 seeds per fold), the plain deterministic LSTM (M0) is the most accurate model (RMSE 0.142\,L/min) and costs 0.94\,ms on one CPU core; no cascade beats it, and our cascade LABEEB reaches 0.164\,L/min at 1.60\,ms. At a fixed escalation rate, uncertainty routing is better than random routing on most test files (21--27 of 30, Wilcoxon $p<0.001$), but the gain is small (about 0.002\,L/min), and a free rule, low feed pressure, does as well in the cheaper cascade. The uncertainty ranks errors on sine and steady experiments (Spearman 0.32; 52\% of the largest errors caught) but almost not on ocean-wave or ramp data (0.04 and 0.08), and a threshold set on validation sends between 3\% and 45\% of test windows to the large model. Uncertainty routing therefore helps under known conditions and fails under new ones.
+\end{abstract}
+
+\begin{IEEEkeywords}
+soft sensor, reverse osmosis, wave energy, LSTM, Monte Carlo Dropout, model cascade, uncertainty, tiny deep learning
+\end{IEEEkeywords}
