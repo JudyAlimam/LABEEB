@@ -1,0 +1,112 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@page { size: 841mm 1189mm; margin:0 }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1600px;height:2262px}
+body{font-family:"Liberation Sans",Arial,sans-serif;color:#2f2b3d;position:relative;background:url(img/background.jpg) 0 0/1600px 2262px no-repeat}
+.t{position:absolute;left:0;width:1600px;text-align:center}
+h1{font-size:56px;line-height:1.13;color:#221c3d;font-weight:700}
+.sub{font-size:26px;color:#6b46a8}
+.card{position:absolute;background:rgba(248,248,250,.97);border-top:5px solid #22b0d0;padding:22px 26px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+h2{font-size:27px;letter-spacing:3px;color:#5f3f9a;font-weight:700;margin-bottom:16px}
+p{font-size:17px;line-height:1.45}
+.pill{display:inline-block;color:#fff;font-weight:700;font-size:15px;border-radius:22px;padding:10px 0;text-align:center;width:31%}
+.big{font-size:46px;font-weight:700;line-height:1}
+.row{display:flex;align-items:center;gap:18px;padding:14px 0;border-bottom:1px solid #dddbe6}
+.row:last-child{border-bottom:none}
+.row .big{width:135px;flex:none}
+.row b{font-size:16px} .row span{font-size:15px;line-height:1.35}
+.obj{display:flex;gap:22px;align-items:flex-start;margin:0 0 15px} .obj .n{font-size:20px;font-weight:700;color:#22b0d0;width:30px;flex:none} .obj div{font-size:16px;line-height:1.35}
+.m{display:flex;align-items:center;gap:12px;background:#ecebf4;border-radius:8px;padding:5px 12px;margin-top:6px}
+.m img{width:30px;height:30px} .m .ic{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.m b{color:#6b46a8;font-size:16px} .m div{font-size:14.5px;line-height:1.3}
+.lbl{font-size:20px;letter-spacing:4px;font-weight:700;color:#5f3f9a}
+.refs p{font-size:12.5px;line-height:1.38}
+</style></head><body>
+<div class="t" style="top:506px"><h1>LABEEB: Adaptive Tiny Deep Learning for Smart<br>Water Desalination</h1></div>
+<div class="t sub" style="top:650px">Uncertainty-guided tiny deep learning that estimates fresh-water flow as a virtual sensor</div>
+<div class="t" style="top:703px;font-size:24px;font-weight:700;color:#221c3d">Dana Al Mounayer, Jwdee Alamam</div>
+<div class="t" style="top:740px;font-size:19px;color:#4a4560">Supervisor: Dr. Naila Marir &nbsp;·&nbsp; Department of Computer Science, College of Engineering, Effat University</div>
+<div class="t" style="top:778px"><svg width="300" height="22"><line x1="0" y1="11" x2="130" y2="11" stroke="#22b0d0" stroke-width="2"/><rect x="143" y="4" width="14" height="14" transform="rotate(45 150 11)" fill="#e0458c"/><line x1="170" y1="11" x2="300" y2="11" stroke="#22b0d0" stroke-width="2"/></svg></div>
+
+<div class="card" style="left:70px;top:825px;width:467px;height:289px">
+ <h2>ABSTRACT</h2>
+ <p>LABEEB is a <b>virtual flow sensor</b> for reverse-osmosis desalination: it estimates the current fresh-water (permeate) flow from 7 process sensors, as a backup and check for the flow meter. A tiny distilled LSTM answers every request and calls a larger model only when it is unsure.</p>
+ <div style="display:flex;justify-content:space-between;margin-top:18px"><span class="pill" style="background:#6b46a8">TinyDL</span><span class="pill" style="background:#22b0d0">MC Dropout</span><span class="pill" style="background:#e0458c">Distillation</span></div>
+</div>
+
+<div class="card" style="left:70px;top:1144px;width:467px;height:315px">
+ <h2>PROBLEM</h2>
+ <div style="display:flex">
+  <div style="width:50%;padding-right:16px;border-right:1px solid #cfcbdc"><div class="big" style="color:#e0458c">3.8×</div><p style="font-size:15px;margin-top:8px">more CPU time when the LSTM also estimates its uncertainty (3.58 vs 0.94 ms)</p></div>
+  <div style="width:50%;padding-left:18px"><div class="big" style="color:#5f3f9a">240k</div><p style="font-size:15px;margin-top:8px">sensor readings in the NREL dataset, one every 0.25 s</p></div>
+ </div>
+ <p style="font-weight:700;margin-top:20px">Off-grid plants run on intermittent renewable energy, so their AI must be accurate yet frugal.</p>
+</div>
+
+<div class="card" style="left:70px;top:1490px;width:467px;height:417px">
+ <h2>OBJECTIVES</h2>
+ <div class="obj"><span class="n">01</span><div>Estimate permeate flow from 10 s of sensor data (M0)</div></div>
+ <div class="obj"><span class="n">02</span><div>Estimate uncertainty with MC Dropout (M1)</div></div>
+ <div class="obj"><span class="n">03</span><div>Distill a tiny model with ≥4× fewer parameters (M2)</div></div>
+ <div class="obj"><span class="n">04</span><div>Call M1 only when M2 is unsure (LABEEB)</div></div>
+ <div class="obj"><span class="n">05</span><div>Find when uncertainty routing helps and when it fails</div></div>
+ <div class="obj"><span class="n">06</span><div>Compare fairly with M0, simple baselines and random routing</div></div>
+ <div style="display:flex;align-items:center;gap:14px;margin-top:4px"><span class="ic" style="width:40px;height:40px;border-radius:50%;background:#6b46a8;display:flex;align-items:center;justify-content:center"><img src="img/icon_019.png" style="width:24px"></span><div><b style="color:#5f3f9a;font-size:16px">LABEEB لبيب</b><div style="font-size:13.5px;color:#6a6580">Intelligence that adapts. Efficiency that matters.</div></div></div>
+</div>
+
+<div class="card" style="left:567px;top:825px;width:466px;height:591px">
+ <h2>METHODOLOGY</h2>
+ <p style="font-size:15.5px;line-height:1.4"><b style="color:#5f3f9a">Data:</b> NREL wave-desalination data (2025), 30 files, 240,041 readings. <b style="color:#5f3f9a">Evaluation:</b> 5-fold cross-validation grouped by file, 3 seeds.</p>
+ <div style="margin:8px 0 0"><svg width="410" height="252" viewBox="0 0 410 252"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f1a33"/></marker></defs><rect x="0" y="22" width="96" height="54" rx="8" fill="#f3f3f7" stroke="#9a96aa" stroke-width="2"/><text x="48.0" y="46.0" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1f1a33">Sensors</text><text x="48.0" y="64.0" text-anchor="middle" font-size="12" fill="#55506a">40 × 7 window</text><path d="M96 49 L116 49" fill="none" stroke="#1f1a33" stroke-width="1.8" marker-end="url(#a)"/><rect x="118" y="22" width="124" height="54" rx="8" fill="#f3eefc" stroke="#6b46a8" stroke-width="2"/><text x="180.0" y="46.0" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1f1a33">M2 · tiny LSTM</text><text x="180.0" y="64.0" text-anchor="middle" font-size="12" fill="#55506a">ŷ + uncertainty u</text><path d="M242 49 L262 49" fill="none" stroke="#1f1a33" stroke-width="1.8" marker-end="url(#a)"/><polygon points="314,9 366,49 314,89 262,49" fill="#fff6ea" stroke="#e08a12" stroke-width="2"/><text x="314" y="54" text-anchor="middle" font-size="15" font-weight="700" fill="#1f1a33">u &gt; τ ?</text><path d="M314 89 L314 120" fill="none" stroke="#1f1a33" stroke-width="1.8" marker-end="url(#a)"/><text x="306" y="108" text-anchor="end" font-size="12.5" font-weight="700" fill="#e0458c">yes · unsure</text><rect x="234" y="122" width="160" height="52" rx="8" fill="#e9f8fc" stroke="#22b0d0" stroke-width="2"/><text x="314.0" y="145.0" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1f1a33">Call M1 · large LSTM</text><text x="314.0" y="163.0" text-anchor="middle" font-size="12" fill="#55506a">only when unsure</text><path d="M366 49 L398 49 L398 226 L344 226" fill="none" stroke="#1f1a33" stroke-width="1.8" marker-end="url(#a)"/><text x="370" y="40" font-size="12.5" font-weight="700" fill="#15803d">no</text><path d="M314 174 L314 200" fill="none" stroke="#1f1a33" stroke-width="1.8" marker-end="url(#a)"/><rect x="40" y="202" width="302" height="48" rx="8" fill="#2a2440"/><text x="191" y="223" text-anchor="middle" font-size="14.5" font-weight="700" fill="#fff">Permeate-flow estimate (L/min)</text><text x="191" y="241" text-anchor="middle" font-size="12" fill="#cfc9e6">+ uncertainty flag</text></svg></div>
+ <div class="m"><span class="ic" style="background:#22b0d0"><img src="img/icon_022.png"></span><div><b>M0 · Baseline</b><br>LSTM, 91k parameters, one pass</div></div>
+ <div class="m"><span class="ic" style="background:#22b0d0"><img src="img/icon_024.png"></span><div><b>M1 · Uncertainty</b><br>LSTM + MC Dropout: 10 passes → mean &amp; spread</div></div>
+ <div class="m"><span class="ic" style="background:#22b0d0"><img src="img/icon_026.png"></span><div><b>M2 · Efficiency</b><br>Distilled LSTM, 5.8k parameters (15.8× fewer)</div></div>
+</div>
+
+<div class="card" style="left:567px;top:1447px;width:466px;height:460px">
+ <h2>RESULTS</h2>
+ <svg width="410" height="268" viewBox="0 0 410 268"><text x="97" y="16" text-anchor="middle" font-size="14" font-weight="700" fill="#1f1a33">Test RMSE (L/min)</text><text x="97" y="32" text-anchor="middle" font-size="11" fill="#8a8598">lower is better</text><rect x="10" y="118.20000000000003" width="32" height="127.79999999999997" fill="#9c94b8"/><text x="26" y="112.20000000000003" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1a33">0.142</text><text x="26" y="262" text-anchor="middle" font-size="12" fill="#3d3852">M0</text><rect x="56" y="99.30000000000001" width="32" height="146.7" fill="#e0458c"/><text x="72" y="93.30000000000001" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1a33">0.163</text><text x="72" y="262" text-anchor="middle" font-size="12" fill="#3d3852">M1</text><rect x="102" y="94.80000000000001" width="32" height="151.2" fill="#22b0d0"/><text x="118" y="88.80000000000001" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1a33">0.168</text><text x="118" y="262" text-anchor="middle" font-size="12" fill="#3d3852">M2</text><rect x="148" y="98.4" width="32" height="147.6" fill="#6b46a8"/><text x="164" y="92.4" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1a33">0.164</text><text x="164" y="262" text-anchor="middle" font-size="12" fill="#3d3852">LABEEB</text><line x1="4" y1="246" x2="190" y2="246" stroke="#bdb8cc" stroke-width="1"/><text x="311" y="16" text-anchor="middle" font-size="14" font-weight="700" fill="#1f1a33">Latency per prediction (ms)</text><text x="311" y="32" text-anchor="middle" font-size="11" fill="#8a8598">lower is better</text><rect x="224" y="203.7" width="32" height="42.3" fill="#9c94b8"/><text x="240" y="197.7" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1a33">0.94</text><text x="240" y="262" text-anchor="middle" font-size="12" fill="#3d3852">M0</text><rect x="270" y="84.9" width="32" height="161.1" fill="#e0458c"/><text x="286" y="78.9" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1a33">3.58</text><text x="286" y="262" text-anchor="middle" font-size="12" fill="#3d3852">M1</text><rect x="316" y="178.5" width="32" height="67.5" fill="#22b0d0"/><text x="332" y="172.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1a33">1.50</text><text x="332" y="262" text-anchor="middle" font-size="12" fill="#3d3852">M2</text><rect x="362" y="174.0" width="32" height="72.0" fill="#6b46a8"/><text x="378" y="168.0" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f1a33">1.60</text><text x="378" y="262" text-anchor="middle" font-size="12" fill="#3d3852">LABEEB</text><line x1="218" y1="246" x2="404" y2="246" stroke="#bdb8cc" stroke-width="1"/><text x="408" y="150.0" text-anchor="end" font-size="12" font-weight="700" fill="#6b46a8">−55% vs M1</text></svg>
+ <p style="font-size:13.5px;color:#6a5aa0;line-height:1.4;margin-top:8px">Test folds of grouped 5-fold cross-validation (30 files, 15 runs). Mean latency per prediction, batch 1, one CPU core. LABEEB sends ≈20% of inputs to M1.</p>
+</div>
+
+<div class="card" style="left:1063px;top:825px;width:467px;height:335px">
+ <h2>KEY FINDINGS</h2>
+ <div class="row" style="padding-top:2px"><div class="big" style="color:#22b0d0">55%</div><div><b style="color:#22b0d0">Faster than always M1</b><br><span>Same accuracy (0.164 vs 0.163 L/min) at 1.60 vs 3.58 ms per prediction</span></div></div>
+ <div class="row"><div class="big" style="color:#5f3f9a">15.8×</div><div><b style="color:#5f3f9a">Smaller model</b><br><span>The tiny model has 5.8k parameters instead of 91k</span></div></div>
+ <div class="row"><div class="big" style="color:#e0458c">52%</div><div><b style="color:#e0458c">Big errors flagged</b><br><span>on familiar sine data, but only 24% on unseen ocean waves (random: 20%)</span></div></div>
+</div>
+
+<div class="card" style="left:1063px;top:1190px;width:467px;height:243px">
+ <h2>IMPACT &amp; CONCLUSION</h2>
+ <p style="font-size:16px">Uncertainty lets a tiny model call a larger one only when needed: M1-level accuracy at 55% less latency under familiar conditions. The threshold must be re-checked under new wave conditions.</p>
+ <div style="background:#ecebf4;border-radius:8px;padding:10px 14px;margin-top:12px;font-size:14px;color:#5f3f9a;font-weight:700">Honest check: the plain baseline M0 is still the most accurate (0.142 L/min) and fastest (0.94 ms)</div>
+</div>
+
+<div class="card" style="left:1063px;top:1462px;width:467px;height:196px">
+ <h2>FUTURE WORK</h2>
+ <p style="font-size:16px">Re-set the threshold with ocean-wave data, measure energy on a low-power device, then evaluate the energy-aware scheduler.</p>
+ <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px">
+  <span class="pill" style="background:#6b46a8;width:28%">1 Threshold</span><span style="color:#b9b5c8;font-size:22px">➡</span>
+  <span class="pill" style="background:#22b0d0;width:28%">2 Device</span><span style="color:#b9b5c8;font-size:22px">➡</span>
+  <span class="pill" style="background:#e0458c;width:28%">3 Scheduler</span></div>
+</div>
+
+<div class="card refs" style="left:1063px;top:1688px;width:467px;height:219px">
+ <h2 style="margin-bottom:6px">REFERENCES</h2>
+ <p>[1] Y. Gal, Z. Ghahramani, ICML, 2016.</p>
+ <p>[2] G. Hinton et al., NIPS DL Workshop, 2015.</p>
+ <p>[3] S. Hochreiter, J. Schmidhuber, Neural Comput., 1997.</p>
+ <p>[4] W. Jitkrittum et al., NeurIPS, 2023.</p>
+ <p>[5] M. Jazbec et al., UAI, 2024.</p>
+ <p>[6] H. Jia et al., Pervasive Mob. Comput., vol. 119, 2026.</p>
+ <p>[7] Y. Zhou et al., Desalination, vol. 588, 2024.</p>
+ <p>[8] K. Sitterley et al., NREL wave desalination data, 2025.</p>
+</div>
+
+<div style="position:absolute;left:70px;top:1960px" class="lbl">CONTACT</div>
+<div style="position:absolute;left:70px;top:2000px;font-size:20px;font-weight:700;color:#221c3d">dtalmounayer@effat.edu.sa &nbsp;·&nbsp; jfalamam@effat.edu.sa</div>
+<div style="position:absolute;right:225px;top:1980px;text-align:right"><div class="lbl">PROJECT DEMO</div><div style="font-size:17px;font-style:italic;color:#3d3852;margin-top:12px">Scan for the code and results on GitHub</div></div>
+<img src="img/qr_github.png" style="position:absolute;left:1398px;top:1952px;width:133px;height:133px">
+<div style="position:absolute;left:70px;top:2183px;font-size:20px;font-weight:700;color:#fff">Effat Center for Artificial Intelligence</div>
+<div style="position:absolute;right:70px;top:2185px;font-size:17px;color:#fff">ECAI@effatuniversity.edu.sa &nbsp;·&nbsp; +966 12 213 7852</div>
+</body></html>
