@@ -121,7 +121,7 @@ H2: $\ge$ 30\% less time than always M1 & $-$49\% & yes \\
 
 \textbf{Thresholds do not transfer.} With $\tau$ set at the 80th percentile of the validation fold, the uncertainty rule sends on average 21\% of test windows to the big model, as designed, but between 2.6\% and 44.8\% depending on the fold and seed. For feed pressure the spread is even larger (s.d.\ 32 points), because pressure ranges differ strongly between experiment files. The escalation rate and hence the cost of a cascade cannot be fixed in advance when the operating conditions change.
 
-\textbf{Latency.} Measured end to end on one core, LABEEB takes 1.66\,ms on average (median 1.10, p95 4.40, because some windows pay for both models): 49\% less than always using M1 (3.25), but more than M0 (1.00). The cheaper variant with uncertainty routing (2.19) is also slower than M0, because computing the uncertainty needs the 10 MC passes of M2; only the variant with feed-pressure routing (0.67\,ms) is faster than M0, at a higher error (0.149 vs 0.142).
+\textbf{Latency.} Measured end to end on one core, LABEEB takes 1.66\,ms on average (median 1.10, p95 4.40, because some windows pay for both models): 49\% less than always using M1 (3.25), but more than M0 (1.00). The cheaper variant with uncertainty routing (2.19) is also slower than M0, because computing the uncertainty needs the 10 MC passes of M2; only the variant with feed-pressure routing (0.67\,ms) is faster than M0, at a higher error (0.149 vs 0.142). LABEEB also needs more memory than M0, because it stores both M2 and M1: 97{,}218 parameters (0.39\,MB as 32-bit weights) against 91{,}425 (0.37\,MB) for M0. This counts the weights only; peak memory at run time was not measured.
 
 \section{Discussion}
 
