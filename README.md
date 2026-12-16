@@ -11,9 +11,10 @@ Team: Dana Al Mounayer, Jwdee Alamam
 
 ## Overview
 
-LABEEB predicts **permeate flow** (fresh-water output, L/min) of a reverse-osmosis desalination system.
-A small distilled LSTM (TinyDL) makes routine predictions, and a larger LSTM is called only when the
-small model is uncertain (MC Dropout). A rule-based scheduler (simulated) chooses where to run each model.
+LABEEB is a soft sensor that **estimates the current permeate flow** (fresh-water output, L/min) of a reverse-osmosis
+desalination system from 7 other sensors, as a backup and check for the flow meter. A small distilled LSTM (TinyDL)
+makes routine estimates, and a larger LSTM is called only when the small model is uncertain (MC Dropout).
+A resource- and energy-aware scheduler is part of the long-term design but has not been evaluated yet.
 
 | Model | Description |
 |---|---|
@@ -184,11 +185,13 @@ Results: `results/cv_summary/`. Paper (IEEE format): `docs/imacs_paper/main.pdf`
 | M0 (deterministic LSTM) | **0.142 ± 0.016** | 0.94 ms |
 | M2, dropout off | 0.155 ± 0.021 | 0.63 ms |
 | Ridge / LightGBM (10 s window) | 0.163 / 0.167 | 0.02 / 0.08 ms |
-| LABEEB (M2 MC -> M1, ~20% escalated) | 0.164 ± 0.021 | 1.60 ms |
+| M1 (always the large model) | 0.163 ± 0.020 | 3.58 ms |
+| **LABEEB** (M2 -> M1, ~20% escalated) | 0.164 ± 0.021 | 1.60 ms |
 
-Main finding: M0 is the most accurate and fast; no cascade beats it. Uncertainty routing beats random routing on most
-files, but the gain is small, a free feed-pressure rule does about as well, and the uncertainty barely ranks errors on
-ocean-wave (WEC-Sim) data. The older single-split results below are kept for the course record.
+Main finding: LABEEB keeps M1-level accuracy (0.164 vs 0.163) with 55% lower measured latency (1.60 vs 3.58 ms),
+and its uncertainty routing beats random routing on 21–27 of 30 files. The plain baseline M0 is still more accurate
+and faster. The uncertainty works under familiar conditions (52% of the largest errors caught on sine data) but not on
+unseen ocean-wave data (24%, random = 20%), so the threshold must be re-checked under new wave conditions. The older single-split results below are kept for the course record.
 
 ## Preliminary results (Item 3, validation set, 3 seeds)
 
