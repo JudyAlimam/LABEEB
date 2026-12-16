@@ -4,134 +4,91 @@
 
 **Intelligence That Adapts. Efficiency That Matters.**
 
-CS4085 Deep Learning · Effat University · Fall 2026 · Instructor: Dr. Naila Marir
+CS4085 Deep Learning · Effat University · Fall 2026 · Supervisor: Dr. Naila Marir
 Team: Dana Al Mounayer, Jwdee Alamam
 
-**Video demo (1.5 min):** [watch on Google Drive](https://drive.google.com/file/d/14Kmmq1lRtkXpZm8enIC4NkdDJgfezRdd/view) (also in [video/LABEEB_Demo.mp4](video/LABEEB_Demo.mp4))
+**Paper (IEEE format):** [docs/paper/main.pdf](docs/paper/main.pdf) · **Poster:** [docs/final/Final_Poster.pdf](docs/final/Final_Poster.pdf) ·
+**Video demo (1.5 min):** [Google Drive](https://drive.google.com/file/d/14Kmmq1lRtkXpZm8enIC4NkdDJgfezRdd/view) (also in [video/LABEEB_Demo.mp4](video/LABEEB_Demo.mp4))
 
 ## Overview
 
-LABEEB is a soft sensor that **estimates the current permeate flow** (fresh-water output, L/min) of a reverse-osmosis
-desalination system from 7 other sensors, as a backup and check for the flow meter. A small distilled LSTM (TinyDL)
-makes routine estimates, and a larger LSTM is called only when the small model is uncertain (MC Dropout).
+Off-grid desalination plants run on intermittent renewable energy, so their AI must be accurate yet frugal.
+LABEEB is an AI system that acts as a **virtual flow sensor**: it estimates the current fresh-water (permeate) flow
+of a reverse-osmosis unit from 7 other sensors, as a backup and check for the real flow meter. A tiny distilled LSTM (M2)
+answers every request and estimates its own uncertainty with MC Dropout; only when it is unsure is the larger model (M1) called.
 A resource- and energy-aware scheduler is part of the long-term design but has not been evaluated yet.
 
 | Model | Description |
 |---|---|
-| M0 | LSTM baseline, single prediction |
-| M1 | Same LSTM + MC Dropout (prediction + uncertainty) |
-| M2 | Small student LSTM distilled from M1, keeps MC Dropout |
-| LABEEB | Run M2; if uncertainty > threshold, call M1 |
+| M0 | Baseline LSTM, deterministic (91k parameters) |
+| M1 | Same LSTM + MC Dropout, 10 passes (estimate + uncertainty) |
+| M2 | Tiny LSTM (5.8k parameters) distilled from M1, keeps MC Dropout |
+| LABEEB | Run M2; if its uncertainty > threshold, call M1 |
+
+## Main results (grouped 5-fold cross-validation, all 30 files, 3 seeds = 15 runs)
+
+| Model (test folds) | RMSE (L/min) | Mean latency, 1 CPU core |
+|---|---|---|
+| M0 (baseline) | **0.142 ± 0.016** | **0.94 ms** |
+| M1 (always the large model) | 0.163 ± 0.020 | 3.58 ms |
+| M2 (tiny model alone) | 0.168 ± 0.024 | 1.50 ms |
+| **LABEEB** (M2 → M1, ~20% escalated) | 0.164 ± 0.021 | 1.60 ms |
+| M2, dropout off | 0.155 ± 0.021 | 0.63 ms |
+| Ridge / LightGBM (10 s window) | 0.163 / 0.167 | 0.02 / 0.08 ms |
+
+- **LABEEB vs always M1:** same accuracy (0.164 vs 0.163) with **55% lower latency** (1.60 vs 3.58 ms).
+- **Uncertainty vs random routing:** at the same escalation rate, LABEEB's uncertainty routing beats random routing on 21–27 of 30 files (paired Wilcoxon p < 0.001); the gain is small, and a simple low-feed-pressure rule does about as well.
+- **Where it works / fails:** the uncertainty catches 52% of the largest errors on familiar sine data but only 24% on unseen ocean-wave data (random = 20%); a threshold set on validation sent 3–45% of test windows to M1.
+- **Honest check:** the plain baseline M0 is still more accurate and faster than LABEEB.
+- Hypotheses: H1 partly supported (uncertainty works on sine data, not on ocean waves; M1 is 14.5% less accurate than M0); H2 mostly supported (15.8× fewer parameters, LABEEB within 1% of M1, 55% less time; escalation 21% on average instead of ≤ 20%).
+
+All numbers: [`results/cv_summary/`](results/cv_summary). Paper: [`docs/paper/main.pdf`](docs/paper/main.pdf).
 
 ## Repository structure
 
 ```
 LABEEB/
-├── README.md                                 project overview and how to run
-├── requirements.txt                          Python packages needed
-├── .gitignore                                keeps data and model weights out of the repo
-├── data/
-│   └── README.md                             how to download the dataset (data is NOT in the repo)
+├── README.md, requirements.txt, .gitignore   (data and model weights are NOT stored in the repo)
+├── data/README.md                            how to download the NREL dataset
 ├── scripts/
-│   ├── explore_data.py                       M1 Step 3: dataset statistics, leakage checks, figures
-│   ├── make_splits.py                        M1 Step 4: train/val/test split by whole file (seed 42)
-│   ├── model_cost.py                         M2 Steps 1+3: parameters and MACs of M0, M1, M2 (by formula)
-│   ├── draw_m0.py                            M2 Step 1: draws the M0 architecture diagram
-│   ├── dataset.py                            shared: loads splits, scales with train stats, 10 s windows
-│   ├── models.py                             shared: LSTM model, M0/M1/M2 settings, batched MC Dropout
-│   ├── baselines.py                          M2 Step 2: mean predictor and linear regression
-│   ├── train.py                              training for M0 and M1: overfit-one-batch test, early stopping, metrics,
-│   │                                         M1 uncertainty quality (H1) and MC-runs ablation (E1b)
-│   ├── profile_models.py                     MACs with ptflops + CPU latency of M0, M1, M2 (same machine)
-│   ├── plot_m0.py                            M2 Step 2: mean +/- std over seeds, loss curves
-│   ├── plot_m1.py                            Item 3 Step 1: M1 summary, M0 vs M1 table, MC-runs ablation figure
-│   ├── plot_m2.py                            Item 3 Step 2: M2 summary, M0/M1/M2 table, distillation ablation figure
-│   ├── evaluate.py                           Item 3 Step 3: same-CPU profiling, LABEEB routing, final table and figure
-│   ├── evaluate_test.py                      Final: test set (used once) and error analysis
-│   └── plot_report_figures.py                Final report: M2/LABEEB architecture figure, loss curves of all models
+│   ├── dataset.py, models.py, train.py       shared: data windows, M0/M1/M2, training (early stopping, MC Dropout)
+│   ├── cv_folds.py                           5 folds grouped by file (the two ocean-wave files in different folds)
+│   ├── cv_train.py                           trains M0, M1, M2, ridge and LightGBM on every fold and seed
+│   ├── latency_all.py                        latency of every method (mean, median, p95) on one CPU core
+│   ├── cv_analyze.py                         all paper tables: per file, per data type, routing tests, paired tests
+│   ├── plot_paper_figures.py                 paper figures
+│   └── (course scripts) explore_data, make_splits, baselines, model_cost, draw_m0, profile_models,
+│                       plot_m0/m1/m2, evaluate, evaluate_test, plot_report_figures
 ├── splits/
-│   ├── splits.json                           exact file list for train, validation and test
-│   ├── split_files.csv                       each file, its split, rows and pressure range
-│   └── split_summary.csv                     files and rows per split
+│   ├── cv_folds.json                         the 5 cross-validation folds
+│   └── splits.json, split_files.csv, split_summary.csv   the single course split (train/val/test)
 ├── results/
-│   ├── data_check/
-│   │   ├── table1_dataset_stats.csv          Table 1: dataset statistics per experiment type
-│   │   ├── quality_checks.csv                missing values, duplicates, leakage checks
-│   │   ├── target_balance.csv                spread of permeate flow values
-│   │   ├── fig_target_distribution.png       Figure 1: permeate flow per experiment type
-│   │   └── fig_example_signals.png           Figure 2: example pressure and permeate flow signals
-│   ├── model_cost/
-│   │   ├── model_costs.json                  M0, M1, M2 parameters and MACs per block (formula)
-│   │   ├── profile.json                      M0, M1, M2 MACs (ptflops) and CPU latency
-│   │   └── fig_m0_architecture.png           M0 architecture diagram
-│   ├── m0/
-│   │   ├── baselines_val.json                validation results of the simple reference models
-│   │   ├── summary.json                      M0 mean +/- std over 3 seeds (validation), cost, setup
-│   │   ├── fig_m0_loss_curves.png            training and validation loss per seed
-│   │   ├── fig_m0_overfit_one_batch.png      overfit-one-batch test curve
-│   │   └── seed42/ seed43/ seed44/           metrics.json, history.json, overfit_curve.json per run
-│   ├── m1/                                   Item 3 Step 1: M1 (MC Dropout), 3 seeds
-│   │   ├── summary.json                      accuracy, uncertainty quality (H1 check), cost
-│   │   ├── compare_m0_m1.csv                 E1: M0 vs M1
-│   │   ├── ablation_e1b.csv                  E1b: dropout off vs 1, 3, 5, 10, 20 MC runs
-│   │   ├── fig_m1_loss_curves.png, fig_m1_ablation_mc_runs.png
-│   │   └── seed42/ seed43/ seed44/           metrics.json, history.json, overfit_curve.json
-│   ├── m2/                                   Item 3 Step 2: M2 (distilled from M1), 3 seeds
-│   │   ├── summary.json, summary_no_kd.json  accuracy, uncertainty quality, H2 check
-│   │   ├── compare_m0_m1_m2.csv              E2/E3: M0 vs M1 vs M2
-│   │   ├── ablation_e4.csv                   E4: M2 with vs without the teacher
-│   │   ├── fig_m2_loss_curves.png, fig_m2_ablation_kd.png
-│   │   └── seed42/ seed43/ seed44/
-│   ├── m2_no_kd/seed42/ seed43/ seed44/      E4: the same M2 trained without the teacher
-│   ├── final/                                Item 3 Step 3: everything on ONE CPU in ONE session
-│   │   ├── main_table.csv                    M0, M1, M2, LABEEB: RMSE, MAE, params, MB, MACs, latency (median, IQR), memory
-│   │   ├── labeeb.csv                        E5: LABEEB at tau 70/80/90, random routing, faster M2
-│   │   ├── profile.json, summary.json        all raw measurements and per-seed results
-│   │   ├── fig_accuracy_vs_latency.png       accuracy vs latency figure
-│   │   └── fig_m2_labeeb_architecture.png, fig_loss_curves_all.png   final report figures
-│   ├── rerun/m0/seed42/ seed43/ seed44/      M0 re-trained (same settings) so its weights exist for the test set;
-│   │                                         it reproduced the Item 2 validation results exactly
-│   └── test/                                 final test set (used once) and error analysis
-│       ├── test_table.csv, error_analysis.csv, summary.json
-│       └── fig_error_analysis.png
+│   ├── cv_summary/                           MAIN RESULTS: cross-validation tables, routing tests, latency
+│   └── data_check/, model_cost/, m0/, m1/, m2/, m2_no_kd/, final/, rerun/, test/   course results (single split)
 ├── notebooks/
-│   ├── 01_data_check_and_split.ipynb         Colab: runs the data check and split
-│   ├── 02_train_m0.ipynb                     Colab: trains M0 with 3 seeds and makes the curves
-│   ├── 03_profile_models.ipynb               Colab: profiles M0, M1, M2 (MACs and CPU latency)
-│   ├── 04_train_m1.ipynb                     Colab: Item 3 Step 1, trains M1 with 3 seeds and compares with M0
-│   ├── 05_train_m2.ipynb                     Colab: Item 3 Step 2, trains M2 with and without the teacher
-│   ├── 06_evaluate.ipynb                     Colab: Item 3 Step 3, profiles all models and runs LABEEB
-│   ├── 07_test_and_error_analysis.ipynb      Colab: final test-set evaluation (once) and error analysis
-│   └── runs/                                 notebooks 04-06 as we ran them on Colab (with their outputs)
-├── video/
-│   └── LABEEB_Demo.mp4                       video demo (1.5 min), end card shows our real results
+│   ├── 08_imacs_cross_validation.ipynb       MAIN: runs the whole cross-validation on Colab (T4 GPU)
+│   ├── 01-06                                 course notebooks (data check, M0, profiling, M1, M2, evaluation)
+│   ├── 07_test_and_error_analysis.ipynb      course test set: re-trains M0/M1/M2, then tests once
+│   └── runs/                                 notebooks 04-06 as run on Colab (with outputs)
+├── video/LABEEB_Demo.mp4                     video demo (1.5 min)
 └── docs/
-    ├── item1/
-    │   └── LABEEB_Item1_Proposal.pdf                 Item 1: project proposal
-    ├── item2/
-    │   ├── LABEEB_Item2_Milestone1_Report.pdf        Milestone 1 report: Introduction, Related Work, Dataset (ACL format)
-    │   └── LABEEB_Item2_Milestone2_Report.pdf        Milestone 2 report: adds Methodology and M0 results
-    ├── item3/
-    │   └── LABEEB_Item3_Report.pdf                   Item 3 report: adds the preliminary Results section
-    ├── final/
-    │   ├── Final_Report.pdf                          final report (ACL format, follows the course Report Guideline)
-    │   └── Final_Poster.pdf                          final poster (A1)
-    ├── planning/
-    │   ├── M1_M2_design.md                           Milestone 2 Step 3: what M1 and M2 change and why
-    │   └── experiment_plan.md                        Milestone 2 Step 4: experiments E1-E6, fairness rules, metrics
-    └── report_latex/                                 LaTeX source of the Item 3 and final reports (for Overleaf)
+    ├── paper/                                IEEE paper: main.pdf + LaTeX source
+    ├── final/                                Final_Poster.pdf + poster_source/ (HTML)
+    └── course_record/                        CS4085 submissions: Item 1, Item 2, Item 3, course final report, planning
 ```
 
 ## How to run
 
-**Colab (easiest):**
+**Main results (cross-validation, about 2-3 h on a T4 GPU):** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JudyAlimam/LABEEB/blob/main/notebooks/08_imacs_cross_validation.ipynb)
+
+**Course notebooks (single split):**
 - Data check and split: [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JudyAlimam/LABEEB/blob/main/notebooks/01_data_check_and_split.ipynb)
 - Train M0 (choose a T4 GPU runtime): [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JudyAlimam/LABEEB/blob/main/notebooks/02_train_m0.ipynb)
 - Item 3, Step 1, train M1 (T4 GPU): [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JudyAlimam/LABEEB/blob/main/notebooks/04_train_m1.ipynb) → downloads `m1_results.zip` (keep it: it has M1's weights)
 - Item 3, Step 2, train M2 (T4 GPU, upload `m1_results.zip`): [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JudyAlimam/LABEEB/blob/main/notebooks/05_train_m2.ipynb) → downloads `m2_results.zip`
 - Profile M0, M1, M2 (CPU is enough): [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JudyAlimam/LABEEB/blob/main/notebooks/03_profile_models.ipynb)
 - Item 3, Step 3, evaluate everything (upload both zips): [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JudyAlimam/LABEEB/blob/main/notebooks/06_evaluate.ipynb) → downloads `final_results.zip`
-- Final, test set and error analysis (used once): [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JudyAlimam/LABEEB/blob/main/notebooks/07_test_and_error_analysis.ipynb)
+- Course test set and error analysis (re-trains M0, M1, M2 itself, no uploads needed): [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/JudyAlimam/LABEEB/blob/main/notebooks/07_test_and_error_analysis.ipynb)
 
 Model weights are not stored in the repository (course rule); they are inside the zips that the notebooks download.
 
@@ -152,48 +109,37 @@ for s in 42 43 44; do python scripts/train.py --model m2 --alpha 0 --seed $s --d
 python scripts/evaluate.py     --data data/raw --results results
 python scripts/evaluate_test.py --data data/raw --results results   # final only: test set, used once
 python scripts/plot_report_figures.py --results results
+# main results (cross-validation)
+python scripts/cv_folds.py --data data/raw --out splits/cv_folds.json
+python scripts/cv_train.py --data data/raw --folds 0 1 2 3 4 --seeds 42 43 44 --save-weights
+python scripts/latency_all.py --data data/raw --results results/cv --out results/cv_summary
+python scripts/cv_analyze.py --results results/cv --out results/cv_summary
+python scripts/plot_paper_figures.py --summary results/cv_summary --out docs/paper/figures
 ```
 
 ## Dataset
 
 NREL, *Experimental Wave Desalination Data with Variable Feed and Pressure Input* (2025), CC BY 4.0.
-30 CSV files, 240,041 readings (one every 0.25 s). Removed inputs: Water Flux and Reject Flowrate
-(they leak the target), Backpressure Valve (constant), index/time and experiment-label columns.
+30 CSV files, 240,041 readings (one every 0.25 s): steady state (1), ramp (4), sine (23), WEC-Sim ocean waves (2).
+Removed inputs: Water Flux and Reject Flowrate (they leak the target), Backpressure Valve (constant), index/time and label columns.
+Each input is a 10 s window (40 readings × 7 sensors) inside one file.
 
-| Split | Files | Rows |
-|---|---|---|
-| Train | 18 (1 steady-state, 4 ramp, 13 sine) | 194,393 |
-| Validation | 5 sine | 4,250 |
-| Test | 7 (5 sine, 2 WEC-Sim) | 41,398 |
+**Main evaluation:** grouped 5-fold cross-validation by file. Every file is tested exactly once; the two WEC-Sim files are in
+different folds; for test fold k, fold k+1 is the validation fold (early stopping and thresholds); 3 seeds per fold.
 
 ## Evaluation
 
-- Accuracy: RMSE, MAE in L/min (mean ± std over 3 seeds). This is regression, so RMSE/MAE replace accuracy/F1.
-- Uncertainty quality: share of the 10% largest errors found in the 20% most uncertain predictions (random = 20%)
-- Cost: parameters, size (MB), MACs (ptflops), CPU latency (batch 1, 1 thread, median and IQR of 300 runs), peak memory
-- LABEEB: share of inputs sent to M1, accuracy, measured end-to-end latency
+- Accuracy: RMSE and MAE in L/min (regression, so no accuracy/F1); per file, per data type, per flow group, and on non-overlapping windows
+- Uncertainty: Spearman correlation with the error, and the share of the 10% largest errors among the 20% most uncertain windows (random = 20%)
+- Routing: uncertainty vs low feed pressure vs random at the same escalation rate (10/20/30%), 1000 random draws, paired Wilcoxon test over the 30 files
+- Cost: measured latency of every method (batch 1, one CPU core, 1000 test windows; mean, median, p95)
 
-## IMACS 2027 revision: grouped 5-fold cross-validation
+## Course record (single split, CS4085 Items 2-3)
 
-After instructor feedback, every model was re-evaluated with grouped 5-fold cross-validation over all 30 files
-(the two WEC-Sim files in different folds, 3 seeds per fold), with new baselines, a cheaper cascade and fair routing tests.
-Run it with `notebooks/08_imacs_cross_validation.ipynb` (scripts `cv_folds.py`, `cv_train.py`, `latency_all.py`, `cv_analyze.py`).
-Results: `results/cv_summary/`. Paper (IEEE format): `docs/imacs_paper/main.pdf`.
+The results below come from the earlier single train/validation/test split used in the course.
+They are kept as a record; the main results above replace them.
 
-| Model (test, 15 fold runs) | RMSE (L/min) | Mean latency, 1 CPU core |
-|---|---|---|
-| M0 (deterministic LSTM) | **0.142 ± 0.016** | 0.94 ms |
-| M2, dropout off | 0.155 ± 0.021 | 0.63 ms |
-| Ridge / LightGBM (10 s window) | 0.163 / 0.167 | 0.02 / 0.08 ms |
-| M1 (always the large model) | 0.163 ± 0.020 | 3.58 ms |
-| **LABEEB** (M2 -> M1, ~20% escalated) | 0.164 ± 0.021 | 1.60 ms |
-
-Main finding: LABEEB keeps M1-level accuracy (0.164 vs 0.163) with 55% lower measured latency (1.60 vs 3.58 ms),
-and its uncertainty routing beats random routing on 21–27 of 30 files. The plain baseline M0 is still more accurate
-and faster. The uncertainty works under familiar conditions (52% of the largest errors caught on sine data) but not on
-unseen ocean-wave data (24%, random = 20%), so the threshold must be re-checked under new wave conditions. The older single-split results below are kept for the course record.
-
-## Preliminary results (Item 3, validation set, 3 seeds)
+### Validation set (Item 3, 3 seeds)
 
 All costs measured on one CPU (Intel Xeon @ 2.00 GHz, Colab) in one session. These Item 3 results use the validation set only; the test-set results are in the next section.
 
@@ -210,7 +156,7 @@ All costs measured on one CPU (Intel Xeon @ 2.00 GHz, Colab) in one session. The
 - **H1:** uncertainty part met (46% ≥ 40%); accuracy part just missed (+10.9% vs ≤ 10%). **H2:** size met (15.8×); M2 accuracy missed (+10.3% vs M1, +22% vs M0); LABEEB targets met.
 - M0 is still the most accurate and fastest; LABEEB pays about 0.7 ms extra to know when a prediction may be wrong.
 
-## Final results on the test set (used once, 3 seeds)
+### Test set (used once, 3 seeds)
 
 The test set is 88% unseen ocean-wave (WEC-Sim) data. tau is kept from validation.
 
@@ -224,4 +170,4 @@ The test set is 88% unseen ocean-wave (WEC-Sim) data. tau is kept from validatio
 - All models are close on the test set; the differences are within the seed spread.
 - The uncertainty helps at low flow (LABEEB sends 64% of these to M1: 0.255 → 0.228; low-flow numbers updated after including zero-flow windows) but misses the largest errors on ocean-wave data (13–15% caught, below random 20%), so the validation threshold sends only 2.2% of test inputs to M1.
 
-Full details: [final report](docs/final/Final_Report.pdf), [final poster](docs/final/Final_Poster.pdf) and [Item 3 report](docs/item3/LABEEB_Item3_Report.pdf).
+Course documents: [course final report](docs/course_record/final_report/Final_Report_course.pdf), [Item 3 report](docs/course_record/item3/LABEEB_Item3_Report.pdf).

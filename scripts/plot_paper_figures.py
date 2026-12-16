@@ -4,7 +4,7 @@
   fig_per_file.pdf   - test RMSE of every file (grouped 5-fold CV, mean of 3 seeds)
   fig_routing.pdf    - RMSE vs share of windows sent to the big model, for three routing rules
 
-Usage: python scripts/plot_paper_figures.py --summary results/cv_summary --out docs/imacs_paper/figures
+Usage: python scripts/plot_paper_figures.py --summary results/cv_summary --out docs/paper/figures
 """
 import argparse, os
 import numpy as np
@@ -110,7 +110,7 @@ def fig_routing(summary, out):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--summary", default="results/cv_summary")
-    p.add_argument("--out", default="docs/imacs_paper/figures")
+    p.add_argument("--out", default="docs/paper/figures")
     a = p.parse_args()
     os.makedirs(a.out, exist_ok=True)
     fig_system(os.path.join(a.out, "fig_system.pdf"))
