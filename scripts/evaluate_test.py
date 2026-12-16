@@ -13,6 +13,7 @@ Writes results/test/:
   fig_error_analysis.png  (a) WEC-Sim example with LABEEB and its uncertainty, (b) RMSE per flow range
 
 Usage: python scripts/evaluate_test.py --data data/raw --results results
+       python scripts/evaluate_test.py --data data/raw --results results --weights rerun   (M1/M2 re-trained in notebook 07)
 """
 import argparse, json, os, sys
 import numpy as np
@@ -67,8 +68,8 @@ def main(a):
     per_seed, example = [], None
     for s in SEEDS:
         m0 = load(os.path.join(a.results, "rerun", "m0", f"seed{s}", "weights.pt"), "m0", device)
-        m1 = load(os.path.join(a.results, "m1", f"seed{s}", "weights.pt"), "m1", device)
-        m2 = load(os.path.join(a.results, "m2", f"seed{s}", "weights.pt"), "m2", device)
+        m1 = load(os.path.join(a.results, a.weights, "m1", f"seed{s}", "weights.pt"), "m1", device)
+        m2 = load(os.path.join(a.results, a.weights, "m2", f"seed{s}", "weights.pt"), "m2", device)
         # tau from VALIDATION only
         _, sd2_val, _ = predict(m2, files["val"], index["val"], a.mc_runs, device)
         m0_val, _, yv = predict(m0, files["val"], index["val"], 1, device)
@@ -174,4 +175,6 @@ if __name__ == "__main__":
     p.add_argument("--data", default="data/raw")
     p.add_argument("--results", default="results")
     p.add_argument("--mc-runs", type=int, default=10)
+    p.add_argument("--weights", default="", help="sub-folder of --results holding m1/ and m2/ weights "
+                   "('' = results/m1, results/m2; 'rerun' = results/rerun/m1, results/rerun/m2)")
     main(p.parse_args())
