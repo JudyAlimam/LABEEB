@@ -213,12 +213,12 @@ The test set is 88% unseen ocean-wave (WEC-Sim) data. tau is kept from validatio
 
 | Model | Test RMSE | Sine | WEC-Sim | < 1 L/min | ≥ 4 L/min | Sent to M1 | Largest errors caught |
 |---|---|---|---|---|---|---|---|
-| M0 | **0.196 ± 0.016** | **0.180** | **0.198** | **0.141** | **0.368** | – | – |
-| M1 | 0.201 ± 0.018 | 0.200 | 0.201 | 0.212 | 0.380 | 100% | 13% |
-| M2 | 0.205 ± 0.013 | 0.218 | 0.204 | 0.247 | 0.389 | 0% | 15% |
-| LABEEB | 0.204 ± 0.013 | 0.207 | 0.204 | 0.222 | 0.389 | 2.2% | – |
+| M0 | **0.196 ± 0.016** | **0.180** | **0.198** | **0.147** | **0.368** | – | – |
+| M1 | 0.201 ± 0.018 | 0.200 | 0.201 | 0.220 | 0.380 | 100% | 13% |
+| M2 | 0.205 ± 0.013 | 0.218 | 0.204 | 0.255 | 0.389 | 0% | 15% |
+| LABEEB | 0.204 ± 0.013 | 0.207 | 0.204 | 0.228 | 0.389 | 2.2% | – |
 
 - All models are close on the test set; the differences are within the seed spread.
-- The uncertainty helps at low flow (LABEEB sends 62% of these to M1: 0.247 → 0.222) but misses the largest errors on ocean-wave data (13–15% caught, below random 20%), so the validation threshold sends only 2.2% of test inputs to M1.
+- The uncertainty helps at low flow (LABEEB sends 64% of these to M1: 0.255 → 0.228; low-flow numbers updated after including zero-flow windows) but misses the largest errors on ocean-wave data (13–15% caught, below random 20%), so the validation threshold sends only 2.2% of test inputs to M1.
 
 Full details: [final report](docs/final/Final_Report.pdf), [final poster](docs/final/Final_Poster.pdf) and [Item 3 report](docs/item3/LABEEB_Item3_Report.pdf).
