@@ -29,18 +29,18 @@ A resource- and energy-aware scheduler is part of the long-term design but has n
 
 | Model (test folds) | RMSE (L/min) | Mean latency, 1 CPU core |
 |---|---|---|
-| M0 (baseline) | **0.142 ± 0.016** | **0.94 ms** |
-| M1 (always the large model) | 0.163 ± 0.020 | 3.58 ms |
-| M2 (tiny model alone) | 0.168 ± 0.024 | 1.50 ms |
-| **LABEEB** (M2 → M1, ~20% escalated) | 0.164 ± 0.021 | 1.60 ms |
-| M2, dropout off | 0.155 ± 0.021 | 0.63 ms |
-| Ridge / LightGBM (10 s window) | 0.163 / 0.167 | 0.02 / 0.08 ms |
+| M0 (baseline) | **0.142 ± 0.016** | 1.00 ms |
+| M1 (always the large model) | 0.163 ± 0.020 | 3.25 ms |
+| M2 (tiny model alone) | 0.168 ± 0.024 | 1.10 ms |
+| **LABEEB** (M2 → M1, ~20% escalated) | 0.164 ± 0.021 | 1.66 ms |
+| M2, dropout off | 0.155 ± 0.021 | 0.40 ms |
+| Ridge / LightGBM (10 s window) | 0.163 / 0.167 | 0.02 / 0.11 ms |
 
-- **LABEEB vs always M1:** same accuracy (0.164 vs 0.163) with **55% lower latency** (1.60 vs 3.58 ms).
+- **LABEEB vs always M1:** same accuracy (0.164 vs 0.163) with **49% lower latency** (1.66 vs 3.25 ms).
 - **Uncertainty vs random routing:** at the same escalation rate, LABEEB's uncertainty routing beats random routing on 21–27 of 30 files (paired Wilcoxon p < 0.001); the gain is small, and a simple low-feed-pressure rule does about as well.
 - **Where it works / fails:** the uncertainty catches 52% of the largest errors on familiar sine data but only 24% on unseen ocean-wave data (random = 20%); a threshold set on validation sent 3–45% of test windows to M1.
 - **Honest check:** the plain baseline M0 is still more accurate and faster than LABEEB.
-- Hypotheses: H1 partly supported (uncertainty works on sine data, not on ocean waves; M1 is 14.5% less accurate than M0); H2 mostly supported (15.8× fewer parameters, LABEEB within 1% of M1, 55% less time; escalation 21% on average instead of ≤ 20%).
+- Hypotheses: H1 partly supported (uncertainty works on sine data, not on ocean waves; M1 is 14.5% less accurate than M0); H2 mostly supported (15.8× fewer parameters, LABEEB within 1% of M1, 49% less time; escalation 21% on average instead of ≤ 20%).
 
 All numbers: [`results/cv_summary/`](results/cv_summary). Paper: [`docs/paper/main.pdf`](docs/paper/main.pdf).
 
