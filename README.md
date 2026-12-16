@@ -8,7 +8,7 @@ Effat College of Engineering, Effat University · Supervisor: Dr. Naila Marir
 Team: Dana Al Mounayer, Jwdee Alamam
 
 **Paper (IEEE format):** [docs/paper/main.pdf](docs/paper/main.pdf) · **Poster:** [docs/final/Final_Poster.pdf](docs/final/Final_Poster.pdf) · **AI Day poster:** [docs/final/AI_Day_Poster.pdf](docs/final/AI_Day_Poster.pdf) ·
-**Video demo (1.5 min):** [video/LABEEB_Demo.mp4](video/LABEEB_Demo.mp4)
+**Video demo (1.5 min):** [watch on Google Drive](https://drive.google.com/file/d/1kyU2Q0AlvGZ_MA1FH_ZmztErjzXZWGg5/view) · [video/LABEEB_Demo.mp4](video/LABEEB_Demo.mp4)
 
 ## Overview
 
